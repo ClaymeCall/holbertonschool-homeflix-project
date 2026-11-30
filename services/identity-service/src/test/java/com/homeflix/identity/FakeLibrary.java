@@ -17,7 +17,7 @@ import com.sun.net.httpserver.HttpServer;
 public final class FakeLibrary {
 
 	/** The secret the identity service is configured with in the tests. Not a real secret. */
-	public static final String SERVICE_TOKEN = "test-identity-to-library-token";
+	public static final String SERVICE_TOKEN = "test-identity-to-library-token-0123456789";
 
 	private static final FakeLibrary INSTANCE = new FakeLibrary();
 

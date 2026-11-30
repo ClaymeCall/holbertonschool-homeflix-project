@@ -22,6 +22,9 @@ public class LibraryClient {
 
 	static final String SERVICE_TOKEN_HEADER = "X-Service-Token";
 
+	/** A service secret must be long enough to resist guessing (ADR-0022). */
+	static final int MIN_TOKEN_LENGTH = 32;
+
 	private final RestClient restClient;
 	private final String serviceToken;
 
@@ -34,6 +37,10 @@ public class LibraryClient {
 			// ADR-0022: a service refuses to start without its secrets.
 			throw new IllegalStateException(
 					"Set IDENTITY_TO_LIBRARY_TOKEN (homeflix.library.service-token): the secret the identity service sends to the library.");
+		}
+		if (serviceToken.length() < MIN_TOKEN_LENGTH) {
+			throw new IllegalStateException(
+					"IDENTITY_TO_LIBRARY_TOKEN must be at least " + MIN_TOKEN_LENGTH + " characters long.");
 		}
 		this.serviceToken = serviceToken;
 

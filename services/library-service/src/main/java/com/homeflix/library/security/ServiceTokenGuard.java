@@ -21,6 +21,9 @@ public class ServiceTokenGuard {
 
 	static final String HEADER = "X-Service-Token";
 
+	/** A service secret must be long enough to resist guessing (ADR-0022). */
+	static final int MIN_TOKEN_LENGTH = 32;
+
 	private final byte[] acquisitionToken;
 	private final byte[] identityToken;
 
@@ -33,6 +36,14 @@ public class ServiceTokenGuard {
 		if (identityToken == null || identityToken.isBlank()) {
 			throw new IllegalStateException(
 					"Set IDENTITY_TO_LIBRARY_TOKEN (homeflix.internal.identity-token): the secret the identity service sends to the library.");
+		}
+		if (acquisitionToken.length() < MIN_TOKEN_LENGTH) {
+			throw new IllegalStateException(
+					"ACQUISITION_TO_LIBRARY_TOKEN must be at least " + MIN_TOKEN_LENGTH + " characters long.");
+		}
+		if (identityToken.length() < MIN_TOKEN_LENGTH) {
+			throw new IllegalStateException(
+					"IDENTITY_TO_LIBRARY_TOKEN must be at least " + MIN_TOKEN_LENGTH + " characters long.");
 		}
 		if (acquisitionToken.equals(identityToken)) {
 			throw new IllegalStateException(
