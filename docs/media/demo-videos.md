@@ -25,6 +25,8 @@ Where to get each file again:
 
 Nine more Blender open movies are entries of the catalogue, under CC BY 2.5, 3.0 or 4.0: *Spring*, *Sprite Fright*, *Caminandes 3: Llamigos*, *Charge*, *Coffee Run*, *Cosmos Laundromat*, *Elephants Dream*, *Hero* and *Wing It!*. Their licences, files (size, SHA-256, format) and torrents are in [acquisition-entries.md](acquisition-entries.md#more-blender-open-movies-198). All are in the supported format. Five were remuxed to put the index first, and their attribution says so. Get them through the team's torrents.
 
+*Charge* is 3840 × 1608 (about 5.8 Mbit/s): it may stutter on a modest machine or a slow network, so use another film for a live playback in the demo. The eight others are at most 2048 pixels wide.
+
 ## How they get into HomeFlix
 
 All of them are entries of the verified acquisition catalogue. An administrator downloads them from **Administration > Downloads**, and each completed file is handed to the library and appears in the catalogue (J8). This is the way used in the demo.

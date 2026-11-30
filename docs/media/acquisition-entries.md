@@ -139,32 +139,51 @@ All nine are Blender open movies under a Creative Commons Attribution licence. E
 | Hero | 2018 | CC BY 4.0 | [Commons file page](https://commons.wikimedia.org/wiki/File:HERO_-_Blender_Open_Movie-full_movie.webm) | (CC) Blender Foundation \| studio.blender.org |
 | Wing It! | 2023 | CC BY 4.0 | [Commons file page](https://commons.wikimedia.org/wiki/File:WING_IT!_-_Blender_Open_Movie-full_movie.webm) | (CC) Blender Foundation \| studio.blender.org |
 
-Pages read on 2026-11-26. The Wikimedia Commons file pages show the licence in their *Licensing* section, with the author and the source in *Summary*. Blender Studio's own pages refuse automated reading, so they are to be checked and captured in a browser. Blender Studio's terms state that its content is under CC BY 4.0 unless noted otherwise.
+Pages read on 2026-11-26. The Wikimedia Commons file pages show the licence in their *Licensing* section, with the author and the source in *Summary*. Blender Studio's terms state that its content is under CC BY 4.0 unless noted otherwise.
+
+**Six of the films state their licence in their own end credits**, in the file that HomeFlix distributes. Checked on 2026-11-30 on the files of the torrents, with a frame taken at the end of each:
+
+| Film | Text in the end credits | Frame |
+|---|---|---|
+| Spring | "CLOUD.BLENDER.ORG/SPRING — Licensed as Creative Commons Attribution 4.0" | [`2026-11-30-spring-credits-licence.jpg`](evidence/2026-11-30-spring-credits-licence.jpg) |
+| Sprite Fright | "licensed as creative commons attribution 4.0 — © Blender Foundation" | [`2026-11-30-sprite-fright-credits-licence.jpg`](evidence/2026-11-30-sprite-fright-credits-licence.jpg) |
+| Charge | "Licensed as Creative Commons Attribution 4.0 — © Blender Foundation \| studio.blender.org/charge" | [`2026-11-30-charge-credits-licence.jpg`](evidence/2026-11-30-charge-credits-licence.jpg) |
+| Coffee Run | "cloud.blender.org/coffee-run — Licensed as Creative Commons Attribution 4.0" | [`2026-11-30-coffee-run-credits-licence.jpg`](evidence/2026-11-30-coffee-run-credits-licence.jpg) |
+| Cosmos Laundromat | "licensed as creative commons attribution 4.0 — www.cosmoslaundromat.org" | [`2026-11-30-cosmos-laundromat-credits-licence.jpg`](evidence/2026-11-30-cosmos-laundromat-credits-licence.jpg) (cropped) |
+| Wing It! | "Licensed as Creative Commons Attribution 4.0 — © Blender Foundation - studio.blender.org / wing-it" | [`2026-11-30-wing-it-credits-licence.jpg`](evidence/2026-11-30-wing-it-credits-licence.jpg) |
+
+The end credits of Caminandes 3, Elephants Dream and Hero name Blender (Blender Institute, the Orange team, Blender Cloud subscribers) but have no licence line: their licence rests on the Commons file page.
 
 Points to know:
 
 - **Do not take the licence field of an Internet Archive item as evidence.** It is set by whoever uploaded the item. The Coffee Run item used here (`coffee-run`) and another Charge item (`charge_202601`) are marked CC BY-ND, and the description of the Spring item says CC-BY-ND while its licence field says CC BY 4.0. None of this matches the licence given by Blender, which is the one recorded.
-- **Cosmos Laundromat:** the evidence is the Archive item, uploaded under the name Blender Foundation and marked CC BY 4.0. The copy on Wikimedia Commons, taken from YouTube, is marked CC BY-SA 3.0. Both allow the use; the Blender Studio page of the film is to be captured to settle the version.
+- **Cosmos Laundromat:** the film's own credits say CC BY 4.0, as the Archive item does. The copy on Wikimedia Commons, taken from YouTube, is marked CC BY-SA 3.0; the credits settle it.
 - **Elephants Dream:** CC BY 2.5, as on Commons and on the project's site (orange.blender.org). The Archive item says CC BY 3.0 US. The file is only 640 × 360, although it is named `ed_hd.mp4`.
 - **Not added:** Caminandes 1 and 2. No official page could be read to confirm their licence: caminandes.com no longer exists, Archive says CC BY 3.0 and Commons says CC BY-SA 3.0 for the second one. Glass Half is on Archive only as `.ogv`, and Agent 327 only under BY-ND uploads, so neither was added.
 
-### Source files
+### Where the files come from
 
-Each video comes from an Internet Archive item. Six were downloaded through the item's torrent, with only the MP4 selected. Spring, Cosmos Laundromat and Elephants Dream did not complete through the torrent, so they were downloaded over HTTPS from the same item, and their size and SHA-1 were checked against the item's metadata.
+**Each MP4 is a copy uploaded to the Internet Archive by a third party, not a file published by Blender.** The licence of the work allows any copy to be shared, but the bytes are those of the upload. The "creator" of an item is whatever its uploader typed, so it says nothing about who uploaded it. Each video was taken from the item below. Six were downloaded through the item's torrent, with only the MP4 selected. Spring, Cosmos Laundromat and Elephants Dream did not complete through the torrent, so they were downloaded over HTTPS from the same item, and their size and SHA-1 were checked against the item's metadata.
 
 | Film | Archive item | File in the item | Size in the item (bytes) |
 |---|---|---|---|
-| Spring | `springopenmovie` | `springopenmovie.mp4` | 90,190,341 |
-| Sprite Fright | `sprite-fright` | `Sprite Fright - Open Movie by Blender Studio-804p.mp4` | 110,581,245 |
-| Caminandes 3: Llamigos | `CaminandesLlamigos` | `Caminandes_ Llamigos-1080p.mp4` | 138,945,811 |
-| Charge | `charge-blender-open-movie-1608p` | `Charge - Blender Open Movie 1608p.mp4` | 191,560,304 |
-| Coffee Run | `coffee-run` | `Coffee Run.mp4` | 17,475,695 |
-| Cosmos Laundromat | `CosmosLaundromatFirstCycle` | `Cosmos Laundromat - First Cycle (1080p).mp4` | 220,087,570 |
-| Elephants Dream | `ElephantsDream` | `ed_hd.mp4` | 67,801,890 |
-| Hero | `hero_20260106` | `hero.mp4` | 53,008,532 |
-| Wing It! | `wing_it` | `wing_it.mp4` | 65,577,790 |
+| Spring | [`springopenmovie`](https://archive.org/details/springopenmovie) | `springopenmovie.mp4` | 90,190,341 |
+| Sprite Fright | [`sprite-fright`](https://archive.org/details/sprite-fright) | `Sprite Fright - Open Movie by Blender Studio-804p.mp4` | 110,581,245 |
+| Caminandes 3: Llamigos | [`CaminandesLlamigos`](https://archive.org/details/CaminandesLlamigos) | `Caminandes_ Llamigos-1080p.mp4` | 138,945,811 |
+| Charge | [`charge-blender-open-movie-1608p`](https://archive.org/details/charge-blender-open-movie-1608p) | `Charge - Blender Open Movie 1608p.mp4` | 191,560,304 |
+| Coffee Run | [`coffee-run`](https://archive.org/details/coffee-run) | `Coffee Run.mp4` | 17,475,695 |
+| Cosmos Laundromat | [`CosmosLaundromatFirstCycle`](https://archive.org/details/CosmosLaundromatFirstCycle) | `Cosmos Laundromat - First Cycle (1080p).mp4` | 220,087,570 |
+| Elephants Dream | [`ElephantsDream`](https://archive.org/details/ElephantsDream) | `ed_hd.mp4` | 67,801,890 |
+| Hero | [`hero_20260106`](https://archive.org/details/hero_20260106) | `hero.mp4` | 53,008,532 |
+| Wing It! | [`wing_it`](https://archive.org/details/wing_it) | `wing_it.mp4` | 65,577,790 |
 
 The item torrents are not used as they are: each one holds every file of the item (other formats, thumbnails, metadata), and the completed-file checks refuse a torrent of several files (J7).
+
+What ties each file to the film, and what does not:
+
+- **Checked:** the file is the one of its Archive item (size, and SHA-1 for the three downloaded over HTTPS). It plays to the end with the film's end credits, which name Blender, and six of them carry the licence line above. Its running time is that of the Commons copy to the second (for eight films, a copy taken from Blender's own YouTube channel), except Elephants Dream, which is 4 s shorter (10 min 54 s against 10 min 58 s) but has its full credits.
+- **Not checked:** that the bytes match a file released by Blender. Several are other encodes: Spring, Sprite Fright and Cosmos Laundromat are 1920 × 804 where the Commons copy is 2048 × 858, Coffee Run is 1280 × 536 where it is 1920 × 804, and Elephants Dream is 640 × 360 where it is 1920 × 1080.
+- **To use Blender's own files later**, download each one from the film's page on studio.blender.org in a browser, remux it if its index is at the end, build a new single-file torrent, and point the entry to it with a new migration (the entries of `V8` and `V9` are not edited once released).
 
 ### Files
 
@@ -232,6 +251,7 @@ This run does not show a transfer from another network. That is covered for Sint
 
 ### Evidence collected
 
-- [ ] Screenshots of the licence of each film, cropped to the page, in [`evidence/`](evidence/): the *Licensing* section of the Commons file page, the Archive item for Cosmos Laundromat, and the Blender Studio pages of Spring and Sprite Fright
+- [x] The licence line in the end credits of Spring, Sprite Fright, Charge, Coffee Run, Cosmos Laundromat and Wing It! (frames above, in [`evidence/`](evidence/))
+- [ ] Screenshots of the *Licensing* section of the Commons file page of Caminandes 3, Elephants Dream and Hero, whose credits have no licence line
 - [ ] Screenshot of the nine torrents seeding on a team machine, save path hidden
 - [x] A download of each entry from the catalogue, through the torrent, to a played title (test run above)
