@@ -354,7 +354,7 @@ function DownloadItem({
           </Button>
         </div>
       )}
-      {!isActive(download) && (
+      {download.deletable && (
         <div className={styles.actions}>
           <Button variant="secondary" onClick={onDelete} aria-label={`Delete the download of ${title} from the history`}>
             Delete

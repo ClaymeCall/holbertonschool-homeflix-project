@@ -34,6 +34,8 @@ export interface Download {
   errorCode: string | null
   /** Why a failed download failed, written by the server for the user (ADR-0021). */
   errorMessage: string | null
+  /** Whether it can be deleted from the history now: not while active, not before the library knows of a failure, and not when a failure keeps its file for a new start. */
+  deletable: boolean
   createdAt: string
   finishedAt: string | null
 }

@@ -28,6 +28,7 @@ function download(overrides: Partial<Download> & { id: string; entryId: string }
     errorMessage: null,
     createdAt: '2026-11-20T10:00:00Z',
     finishedAt: null,
+    deletable: false,
     ...overrides,
   }
 }
@@ -416,7 +417,7 @@ describe('DownloadsPage', () => {
 
   it('deletes a finished download from the history after a confirmation', async () => {
     let deleted = false
-    const done = download({ id: 'd1', entryId: 'e1', state: 'COMPLETED', progressPercent: 100, finishedAt: '2026-11-19T09:00:00Z' })
+    const done = download({ id: 'd1', entryId: 'e1', state: 'COMPLETED', progressPercent: 100, deletable: true, finishedAt: '2026-11-19T09:00:00Z' })
     const fetch = acquisition({
       'GET /api/acquisition/downloads': () => jsonResponse(deleted ? [] : [done]),
       'DELETE /api/acquisition/downloads/d1': () => {
@@ -451,10 +452,24 @@ describe('DownloadsPage', () => {
     expect(screen.queryByRole('button', { name: /^Delete the download/ })).not.toBeInTheDocument()
   })
 
+  it('offers no delete for a failure the server does not allow deleting yet, or one that keeps its file', async () => {
+    acquisition({
+      'GET /api/acquisition/downloads': () =>
+        jsonResponse([
+          download({ id: 'd1', entryId: 'e1', state: 'FAILED', errorCode: 'client_error', errorMessage: 'x', finishedAt: '2026-11-19T09:00:00Z' }),
+          download({ id: 'd2', entryId: 'e2', state: 'FAILED', errorCode: 'handoff_failed', errorMessage: 'y', finishedAt: '2026-11-19T09:00:00Z' }),
+        ]),
+    })
+    renderApp('/admin/downloads')
+    const region = await screen.findByRole('region', { name: 'All downloads' })
+    await within(region).findAllByRole('listitem')
+    expect(screen.queryByRole('button', { name: /^Delete the download/ })).not.toBeInTheDocument()
+  })
+
   it('shows the server message when a delete is refused', async () => {
     acquisition({
       'GET /api/acquisition/downloads': () =>
-        jsonResponse([download({ id: 'd1', entryId: 'e1', state: 'FAILED', errorCode: 'client_error', errorMessage: 'x', finishedAt: '2026-11-19T09:00:00Z' })]),
+        jsonResponse([download({ id: 'd1', entryId: 'e1', state: 'FAILED', errorCode: 'client_error', errorMessage: 'x', finishedAt: '2026-11-19T09:00:00Z', deletable: true })]),
       'DELETE /api/acquisition/downloads/d1': () =>
         jsonResponse({ error: 'download_not_deletable', message: 'This download cannot be deleted yet.' }, 409),
     })
