@@ -1,6 +1,6 @@
 # Vidéo : répartition des tâches
 
-Propositions de propriétaires d'après les rôles du [working agreement](../team/working-agreement.md) ;
+Propositions de propriétaires d'après les rôles du [working agreement](../docs/team/working-agreement.md) ;
 à ajuster. Une tâche = une issue (modèle « task »), labels `documentation` + priorité.
 
 | # | Tâche | Propriétaire proposé |

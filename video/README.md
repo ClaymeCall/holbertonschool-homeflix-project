@@ -8,6 +8,7 @@ Vidéo de 2 à 6 minutes (livrable : lien YouTube public ou non listé), en deux
 |---|---|
 | [script.md](script.md) | Script minuté, voix off, image associée, captures à enregistrer |
 | [tasks.md](tasks.md) | Répartition des tâches, avec « Done when » prêts à copier dans des issues |
+| homeflix-partie1.mp4, homeflix-partie2.mp4 | Vidéo finale, en deux parties |
 | [animations/](animations/) | Source des schémas et titres animés (HTML) et script de rendu en MP4 |
 | [capture/](capture/) | Captures C1 à C6 de la partie 1, scènes de la partie 2 (diagrammes Mermaid du dépôt, terminal) et montage des brouillons |
 
@@ -24,7 +25,7 @@ animations (animations/)┘
 Prérequis : Python 3, `pip install playwright`, Google Chrome ou Chromium, ffmpeg, police Inter.
 
 ```bash
-cd docs/video/animations
+cd video/animations
 python3 render.py all out/            # 10 clips dans out/ (≈ 2 min)
 python3 render.py arch prev 6,40      # aperçus JPEG dans out/, sans encoder la vidéo
 ```
