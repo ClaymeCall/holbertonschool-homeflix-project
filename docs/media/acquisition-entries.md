@@ -152,7 +152,7 @@ Pages read on 2026-11-26. The Wikimedia Commons file pages show the licence in t
 | Cosmos Laundromat | "licensed as creative commons attribution 4.0 — www.cosmoslaundromat.org" | [`2026-11-30-cosmos-laundromat-credits-licence.jpg`](evidence/2026-11-30-cosmos-laundromat-credits-licence.jpg) (cropped) |
 | Wing It! | "Licensed as Creative Commons Attribution 4.0 — © Blender Foundation - studio.blender.org / wing-it" | [`2026-11-30-wing-it-credits-licence.jpg`](evidence/2026-11-30-wing-it-credits-licence.jpg) |
 
-The end credits of Caminandes 3, Elephants Dream and Hero name Blender (Blender Institute, the Orange team, Blender Cloud subscribers) but have no licence line: their licence rests on the Commons file page. Screenshots of its *Licensing* section (2026-11-30, cropped to the page): [Caminandes 3](evidence/2026-11-30-commons-caminandes-3-licensing.png) (CC BY 3.0, imported from Blender's YouTube upload and checked there by a Commons reviewer on 2016-10-17) and [Elephants Dream](evidence/2026-11-30-commons-elephants-dream-licensing.png) (CC BY 2.5). Hero's is still to add.
+The end credits of Caminandes 3, Elephants Dream and Hero name Blender (Blender Institute, the Orange team, Blender Cloud subscribers) but have no licence line: their licence rests on the Commons file page. Screenshots of its *Licensing* section (2026-11-30, cropped to the page): [Caminandes 3](evidence/2026-11-30-commons-caminandes-3-licensing.png) (CC BY 3.0, imported from Blender's YouTube upload and checked there by a Commons reviewer on 2016-10-17) and [Elephants Dream](evidence/2026-11-30-commons-elephants-dream-licensing.png) (CC BY 2.5). Hero's page has no *Licensing* section: its licence is in the *Permission* field of the *Summary* box, with Blender Foundation as author and Blender's YouTube upload as source ([screenshot](evidence/2026-11-30-commons-hero-licensing.png), CC BY 4.0).
 
 Points to know:
 
@@ -254,7 +254,6 @@ This run does not show a transfer from another network. That is covered for Sint
 ### Evidence collected
 
 - [x] The licence line in the end credits of Spring, Sprite Fright, Charge, Coffee Run, Cosmos Laundromat and Wing It! (frames above, in [`evidence/`](evidence/))
-- [x] Screenshots of the *Licensing* section of the Commons file page of Caminandes 3 and Elephants Dream, whose credits have no licence line
-- [ ] The same screenshot for Hero
+- [x] Screenshots of the licence on the Commons file page of Caminandes 3, Elephants Dream and Hero, whose credits have no licence line
 - [x] Screenshot of the nine torrents seeding on a team machine (see Seeding)
 - [x] A download of each entry from the catalogue, through the torrent, to a played title (test run above)
