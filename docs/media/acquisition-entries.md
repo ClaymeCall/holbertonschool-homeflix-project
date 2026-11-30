@@ -152,7 +152,7 @@ Pages read on 2026-11-26. The Wikimedia Commons file pages show the licence in t
 | Cosmos Laundromat | "licensed as creative commons attribution 4.0 — www.cosmoslaundromat.org" | [`2026-11-30-cosmos-laundromat-credits-licence.jpg`](evidence/2026-11-30-cosmos-laundromat-credits-licence.jpg) (cropped) |
 | Wing It! | "Licensed as Creative Commons Attribution 4.0 — © Blender Foundation - studio.blender.org / wing-it" | [`2026-11-30-wing-it-credits-licence.jpg`](evidence/2026-11-30-wing-it-credits-licence.jpg) |
 
-The end credits of Caminandes 3, Elephants Dream and Hero name Blender (Blender Institute, the Orange team, Blender Cloud subscribers) but have no licence line: their licence rests on the Commons file page.
+The end credits of Caminandes 3, Elephants Dream and Hero name Blender (Blender Institute, the Orange team, Blender Cloud subscribers) but have no licence line: their licence rests on the Commons file page. Screenshots of its *Licensing* section (2026-11-30, cropped to the page): [Caminandes 3](evidence/2026-11-30-commons-caminandes-3-licensing.png) (CC BY 3.0, imported from Blender's YouTube upload and checked there by a Commons reviewer on 2016-10-17) and [Elephants Dream](evidence/2026-11-30-commons-elephants-dream-licensing.png) (CC BY 2.5). Hero's is still to add.
 
 Points to know:
 
@@ -225,6 +225,8 @@ Each entry stores the magnet link `magnet:?xt=urn:btih:<infohash>&dn=<file>&tr=u
 
 Thomas's computer seeds the nine torrents in qBittorrent 5.2.3, from a copy of each video under the file name of the torrent. As for the other entries, the seeder is on the same machine as the stack and is added by hand as a peer of the stack's client (Docker Desktop host address), because the router does not loop back to its own public address.
 
+On 2026-11-30, all nine were at 100 % and seeding, created by `HomeFlix team`, each with a ratio of 1.00: it sent the whole file once, in the test run below ([screenshot](evidence/2026-11-30-qbittorrent-seeding-nine-films.png), no save path shown; the details are those of `wing-it.mp4`, info hash `3f6cc49e…3103fe`).
+
 **No backup seeder.** Thomas's computer is the only seeder of these nine torrents, as for Big Buck Bunny and Tears of Steel (risk R-21).
 
 ### Test run (2026-11-26)
@@ -252,6 +254,7 @@ This run does not show a transfer from another network. That is covered for Sint
 ### Evidence collected
 
 - [x] The licence line in the end credits of Spring, Sprite Fright, Charge, Coffee Run, Cosmos Laundromat and Wing It! (frames above, in [`evidence/`](evidence/))
-- [ ] Screenshots of the *Licensing* section of the Commons file page of Caminandes 3, Elephants Dream and Hero, whose credits have no licence line
-- [ ] Screenshot of the nine torrents seeding on a team machine, save path hidden
+- [x] Screenshots of the *Licensing* section of the Commons file page of Caminandes 3 and Elephants Dream, whose credits have no licence line
+- [ ] The same screenshot for Hero
+- [x] Screenshot of the nine torrents seeding on a team machine (see Seeding)
 - [x] A download of each entry from the catalogue, through the torrent, to a played title (test run above)
