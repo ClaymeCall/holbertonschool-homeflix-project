@@ -40,4 +40,4 @@ Propositions de propriétaires d'après les rôles du [working agreement](../doc
 
 **V8** Mise en ligne
 - [ ] Vidéo YouTube publique ou non listée, lien ouvert dans une fenêtre de navigation privée
-- [ ] Lien ajouté au README ou au livrable demandé
+- [x] Lien ajouté au README ou au livrable demandé

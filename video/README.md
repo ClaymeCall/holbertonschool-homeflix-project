@@ -1,5 +1,7 @@
 # Vidéo de présentation HomeFlix
 
+**Vidéo en ligne : https://www.youtube.com/watch?v=bPrud-Ih3VY**
+
 Vidéo de 2 à 6 minutes (livrable : lien YouTube public ou non listé), en deux parties :
 1. **Produit et démo** (~2 min) : le problème, les utilisateurs, l'application en action.
 2. **Technique** (~3 min 40) : conception, stack, architecture, base de données, streaming et P2P, agent IA.

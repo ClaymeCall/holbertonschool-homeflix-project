@@ -4,6 +4,8 @@ HomeFlix is a self-hosted video streaming platform for the home. It lets a house
 
 To install it and watch a first video, follow [Install and run](#install-and-run) below.
 
+**Presentation video (in French):** [watch it on YouTube](https://www.youtube.com/watch?v=bPrud-Ih3VY).
+
 ## The scenario: movie night at home
 
 A household has a collection of videos on a NAS but no convenient way to watch them on the living-room laptop. HomeFlix connects to that library so that:
@@ -192,7 +194,7 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Data model (entities per service) | [docs/architecture/data-model.md](docs/architecture/data-model.md) |
 | Error model and outage behavior | [docs/architecture/error-model.md](docs/architecture/error-model.md) |
 | Gateway checks (Range, blocked paths, 503) | [gateway/tests/README.md](gateway/tests/README.md) |
-| Presentation video: script, scenes, animations and final videos | [video/](video/script.md) |
+| Presentation video: [watch on YouTube](https://www.youtube.com/watch?v=bPrud-Ih3VY); script, scenes, animations and final videos | [video/](video/script.md) |
 | User journeys | [docs/product/user-journeys.md](docs/product/user-journeys.md) |
 | Prioritized backlog | [docs/product/backlog.md](docs/product/backlog.md) |
 | Identity and permissions design | [docs/architecture/identity-and-permissions.md](docs/architecture/identity-and-permissions.md) |
