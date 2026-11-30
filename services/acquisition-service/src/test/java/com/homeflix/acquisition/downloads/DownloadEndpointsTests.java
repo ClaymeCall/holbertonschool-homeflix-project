@@ -199,6 +199,36 @@ class DownloadEndpointsTests {
 	}
 
 	@Test
+	void aFailureThatKeepsItsFileOrTorrentCannotBeDeleted() throws Exception {
+		// Its torrent is found through the job: deleting the job would leave the torrent in the client for good.
+		for (String code : new String[] { "handoff_failed", "file_unreadable" }) {
+			UUID job = insertJob("FAILED", code, true);
+
+			as("admin", get("/downloads/" + job)).andExpect(jsonPath("$.deletable").value(false));
+			as("admin", delete("/downloads/" + job))
+					.andExpect(status().isConflict())
+					.andExpect(jsonPath("$.error").value("download_not_deletable"))
+					.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("is kept")));
+
+			assertThat(countJobs()).isEqualTo(1);
+			jdbc.update("delete from download_job");
+		}
+	}
+
+	@Test
+	void aDownloadSaysWhetherItCanBeDeleted() throws Exception {
+		UUID done = insertJob("COMPLETED", null, true);
+		UUID told = insertJob("FAILED", "cancelled", true);
+		UUID notTold = insertJob("FAILED", "client_error", false);
+		UUID active = insertJob("DOWNLOADING", null, true);
+
+		as("admin", get("/downloads/" + done)).andExpect(jsonPath("$.deletable").value(true));
+		as("admin", get("/downloads/" + told)).andExpect(jsonPath("$.deletable").value(true));
+		as("admin", get("/downloads/" + notTold)).andExpect(jsonPath("$.deletable").value(false));
+		as("admin", get("/downloads/" + active)).andExpect(jsonPath("$.deletable").value(false));
+	}
+
+	@Test
 	void aFailureTheLibraryHasNotBeenToldAboutIsKept() throws Exception {
 		UUID job = insertJob("FAILED", "client_error", false);
 

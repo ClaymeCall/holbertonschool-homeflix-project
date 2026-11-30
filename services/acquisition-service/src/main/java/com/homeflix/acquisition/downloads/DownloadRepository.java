@@ -33,8 +33,17 @@ class DownloadRepository {
 	record UnsyncedFailure(UUID id, UUID entryId) {
 	}
 
+	/**
+	 * A finished job that can be removed from the history: COMPLETED, or FAILED with the library already told.
+	 * A failure that keeps its torrent or file for a new start (handoff_failed, file_unreadable) stays: the torrent
+	 * is found through the job, so deleting the job would leave it in the client for good.
+	 */
+	private static final String DELETABLE = """
+			(state = 'COMPLETED' or (state = 'FAILED' and library_synced_at is not null
+			    and error_code is distinct from 'handoff_failed' and error_code is distinct from 'file_unreadable'))""";
+
 	private static final String COLUMNS =
-			"id, entry_id, state, progress_percent, error_code, created_at, finished_at";
+			"id, entry_id, state, progress_percent, error_code, created_at, finished_at, " + DELETABLE + " as deletable";
 
 	private static final RowMapper<Download> DOWNLOAD = (rs, row) -> new Download(
 			rs.getObject("id", UUID.class),
@@ -44,7 +53,8 @@ class DownloadRepository {
 			rs.getString("error_code"),
 			FailureMessages.forCode(rs.getString("error_code")),
 			rs.getObject("created_at", OffsetDateTime.class),
-			rs.getObject("finished_at", OffsetDateTime.class));
+			rs.getObject("finished_at", OffsetDateTime.class),
+			rs.getBoolean("deletable"));
 
 	private final JdbcTemplate jdbc;
 
@@ -221,16 +231,13 @@ class DownloadRepository {
 	}
 
 	/**
-	 * Removes a finished job from the history: COMPLETED, or FAILED with the library already told. A job that is
-	 * still active, or a failure the library has not been told about yet, is kept: the status check still needs it.
+	 * Removes a finished job from the history (see {@link #DELETABLE}). A job that is still active, or a failure the
+	 * library has not been told about yet, is kept: the status check still needs it.
 	 *
 	 * @return false when the job was not removable (nothing was changed)
 	 */
 	boolean deleteFinished(UUID id) {
-		return jdbc.update("""
-				delete from download_job
-				where id = ? and (state = 'COMPLETED' or (state = 'FAILED' and library_synced_at is not null))
-				""", id) == 1;
+		return jdbc.update("delete from download_job where id = ? and " + DELETABLE, id) == 1;
 	}
 
 	void markLibrarySynced(UUID id) {
