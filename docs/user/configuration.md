@@ -129,3 +129,25 @@ While you have not done this:
 - HomeFlix is meant to run on your home network. Do not publish its port to the Internet. Remote access from the Internet is not part of this version (see [out of scope](../product/out-of-scope.md)).
 
 Then, in **Administration**, **Accounts**, create an account for each person in the household. You choose the password, then give it to that person. The last administrator can never be disabled, deleted or demoted, so there is always one. If you disable an account, that person cannot sign in again at once, but a session already open keeps working for up to 15 minutes, and an administrator who is demoted or disabled keeps administrator rights in the library and downloads for the same time ([ADR-0026](../adr/0026-stateless-token-window-for-disabled-accounts.md)).
+
+## Demonstration household and reset
+
+For a demonstration or an acceptance run (OPS-12), HomeFlix ships **no account and no password**, in the code, the README or the repository. You create them yourself, through the interface:
+
+1. Create the administrator on the welcome page, as in [First administrator](#first-administrator). Choose a password that you do not use anywhere else.
+2. In **Administration**, **Accounts**, create the demonstration household, for example two or three accounts such as a parent and a child. Choose a password of at least 12 characters for each, and hand it to the person who will use it. Do not write these passwords in the repository, in an issue or in a pull request.
+3. Sign in with each account and create its profiles. Each profile has its own favourites and viewing progress.
+4. Add the demonstration videos listed in [demo-videos.md](../media/demo-videos.md) to the media folder, add `/media/library` in **Administration**, **Library**, and scan.
+
+To go back to a clean state, for example before another demonstration:
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+`down -v` deletes the three Docker volumes: the databases (accounts, profiles, catalogue, favourites, progress, download history), the torrent client's settings and its downloads in progress. HomeFlix then starts with no account and shows the welcome page again, so create the administrator again (step 1). A reset also lets you change the database passwords in `.env`, which are only used when the databases are created ([Database setup](#database-setup-and-migrations)).
+
+**What a reset does not remove:** the folders in `MEDIA_LIBRARY_PATH` and `DOWNLOADS_PATH` (by default `./data/library` and `./data/downloads`) are bind mounts of your computer, not volumes. Your videos and the completed downloads stay there. After a reset, the titles are indexed again by scanning, and a download that is still in `./data/downloads` is not downloaded again by itself: delete the files by hand if you want that folder empty too. Your `.env` and the key pair in `secrets/` are not touched either, so nobody is affected by a new key.
+
+If you may want the data back, [back it up first](backup-and-restore.md).
