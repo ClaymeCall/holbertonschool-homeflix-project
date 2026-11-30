@@ -94,7 +94,7 @@ These codes are introduced by the contracts and must be added to the [error mode
 | `range_not_satisfiable` | 416 | A byte range outside the file, or several ranges. |
 | `download_in_progress` | 409 | Starting the download of an entry that already has one queued or downloading. |
 | `download_not_cancellable` | 409 | Cancelling a download that has already completed or failed. |
-| `download_not_deletable` | 409 | Deleting a download that is queued or downloading, or a failure the library has not been told about yet. |
+| `download_not_deletable` | 409 | Deleting a download that is queued or downloading, , a failure the library has not been told about yet, or a failure that keeps its file or torrent (`handoff_failed`, `file_unreadable`). |
 
 ## Streaming and Range
 

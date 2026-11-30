@@ -202,7 +202,10 @@ paths:
         Removes the record of a download that is `COMPLETED`, or `FAILED` (including cancelled) once the library
         has been told. Only the record goes: the title stays in the library, and a file or torrent left by a
         failure is not touched. A download that is queued or downloading cannot be deleted (cancel it first),
-        nor a failure the library has not been told about yet (`409 download_not_deletable`).
+        nor a failure the library has not been told about yet,
+        nor a failure that keeps its file and torrent for a new start (`handoff_failed`, `file_unreadable`): the
+        torrent is found through the download, so deleting it would leave the torrent in the client for good
+        (`409 download_not_deletable`). `deletable` on each download says whether the delete is accepted.
       x-permission: admin
       responses:
         '204':
@@ -214,7 +217,7 @@ paths:
         '404':
           $ref: './common.yaml#/components/responses/NotFound'
         '409':
-          description: The download is still active, or the library has not been told about its failure yet.
+          description: The download is still active, the library has not been told about its failure yet, or the failure keeps its file for a new start.
           content:
             application/json:
               schema:
@@ -343,7 +346,7 @@ components:
       description: |
         One download of a catalogue entry (ACQ-04). The account that started it and the torrent's info hash
         are kept by the service and not returned.
-      required: [id, entryId, state, progressPercent, errorCode, errorMessage, createdAt, finishedAt]
+      required: [id, entryId, state, progressPercent, errorCode, errorMessage, deletable, createdAt, finishedAt]
       properties:
         id:
           $ref: './common.yaml#/components/schemas/Uuid'
@@ -374,6 +377,12 @@ components:
             holds a technical detail, which goes to the log only (SEC-04).
           type: ['string', 'null']
           examples: [This download was cancelled.]
+        deletable:
+          description: |
+            `true` when `DELETE /downloads/{downloadId}` is accepted now: the download is `COMPLETED`, or `FAILED` with
+            the library told, except `handoff_failed` and `file_unreadable`, which keep their file and torrent for a new
+            start. Otherwise `false`: the page offers no Delete.
+          type: boolean
         createdAt:
           type: string
           format: date-time

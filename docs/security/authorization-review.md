@@ -82,7 +82,7 @@ What the library scan checks, on every endpoint of each permission:
 | Operation | Permission | Refusal proven by |
 |---|---|---|
 | `GET /entries`, `GET /entries/{entryId}` | admin | Acquisition scan; `EntryEndpointsTests.anonymousCallerIsRefused`, `ordinaryUserIsRefused` |
-| `GET /downloads`, `POST /downloads`, `GET /downloads/{downloadId}`, `POST /downloads/{downloadId}/cancel` | admin | Acquisition scan; `DownloadEndpointsTests.anonymousCallerCannotStartCancelOrRead` |
+| `GET /downloads`, `POST /downloads`, `GET /downloads/{downloadId}`, `POST /downloads/{downloadId}/cancel`, `DELETE /downloads/{downloadId}` | admin | Acquisition scan; `DownloadEndpointsTests.anonymousCallerCannotStartCancelOrRead`, `onlyAnAdministratorCanDeleteADownload` |
 
 The acquisition scan expects `401` without a cookie and with an invalid one, `403` for a signed-in user, and neither for an administrator, on every endpoint. Removing `@AdminOnly` from one controller makes it fail (checked during this review).
 
