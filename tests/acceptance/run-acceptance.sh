@@ -918,7 +918,16 @@ group_unauthorized() {
 	for path in "/api/library/media/..%2F..%2F..%2F..%2Fetc%2Fpasswd/stream" "/api/library/media/%2Fetc%2Fpasswd/stream" \
 		"/api/library/media/$SAMPLE/../../../../etc/passwd"; do
 		api user1 GET "$path" "" --path-as-is
-		if [ "${CODE:0:1}" != 2 ] && ! grep -q 'root:' "$BODY"; then ok "${path/$SAMPLE/ID}: $CODE"; else bad "${path/$SAMPLE/ID}: $CODE"; fi
+		if grep -q 'root:' "$BODY" || [[ "$(header Content-Type)" == video/* || "$(header Content-Type)" == application/octet-stream* ]]; then
+			bad "${path/$SAMPLE/ID}: $CODE, file content returned"
+		elif [ "${CODE:0:1}" != 2 ]; then
+			ok "${path/$SAMPLE/ID}: $CODE"
+		elif [[ "$(header Content-Type)" == text/html* ]]; then
+			# The gateway resolves the dots first, so the path climbs out of /api/ to a frontend route: the app page, not the file.
+			ok "${path/$SAMPLE/ID}: $CODE with the frontend page (the gateway resolved it outside /api/)"
+		else
+			bad "${path/$SAMPLE/ID}: $CODE, $(header Content-Type)"
+		fi
 	done
 	titles_of_run
 	if [ -L "$TEST_DIR_HOST/$LINK_TITLE.mp4" ]; then
