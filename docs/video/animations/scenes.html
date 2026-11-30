@@ -112,14 +112,14 @@ S.arch={dur:45,build(){
  const lg=el(logo(54)+`<span style="margin-left:12px;vertical-align:14px">${wordmark(34)}</span>`,'right:110px;top:36px;display:flex;align-items:center');lg.style.left='auto';reg(lg,.4,.6,{dy:0});
  const B=(x,y,w,h,t,sub,s,o)=>box(x,y,w,h,`<div style="font:800 30px 'Inter Display';line-height:1.1">${t}</div><div style="font:400 24px/1.35 Inter;color:#A6A3A0;margin-top:8px">${sub}</div>`,s,{css:`padding:22px 26px;background:#1A1A1E;border:2px solid ${o&&o.hl?'#E8A33D':'#45423C'};border-radius:20px`});
  B(100,430,240,150,'Navigateur','interface React',2);
- B(430,380,250,250,'Passerelle Nginx','seul port exposé<br>sert l’interface<br>route /api/*',4,{hl:1});
+ B(430,380,250,250,'Passerelle Nginx','seul point d’entrée web<br>sert l’interface<br>route /api/*',4,{hl:1});
  B(820,150,320,160,'identity-service','comptes · profils · rôles',7);
  B(820,370,320,160,'library-service','catalogue · lecture',8);
  B(820,590,320,160,'acquisition-service','téléchargements P2P',9);
  // postgres frame
  box(1240,95,400,700,`<div class="k" style="font-size:22px;position:absolute;left:30px;top:20px">PostgreSQL</div>`,12,{css:'border:2px dashed #45423C;border-radius:26px'});
  const D=(y,t,s)=>box(1280,y,320,130,`<div style="font:700 32px 'DejaVu Sans Mono';color:#E8A33D">${t}</div>`,s,{css:'padding:46px 30px;background:#18140F;border:2px solid #45423C;border-radius:50px/26px'});
- D(165,'identity_db',13);D(385,'library_db',13.6);D(605,'acquisition_db',14.2);
+ D(165,'homeflix_identity',13);D(385,'homeflix_library',13.6);D(605,'homeflix_acquisition',14.2);
  txt('une base et un utilisateur par service',1250,808,'font:500 22px Inter;color:#A6A3A0;width:380px',14.6,.6);
  // p2p net
  box(790,800,380,190,`<div class="k" style="font-size:20px;position:absolute;left:24px;bottom:12px;letter-spacing:.1em">réseau privé « p2p »</div>`,19,{css:'border:2px dashed #45423C;border-radius:26px'});
@@ -147,9 +147,9 @@ S.db={dur:25,build(){
  header('Base de données','Une base par service');
  const T=(t,rows)=>`<div style="font:700 25px 'DejaVu Sans Mono';color:#E8A33D;margin-top:14px">${t}</div><div style="font:400 21px/1.35 'DejaVu Sans Mono';color:#D9D5CE">${rows}</div>`;
  const card=(x,name,body,s)=>box(x,320,540,540,`<div style="font:800 38px 'Inter Display';padding-bottom:10px;border-bottom:2px solid #45423C">${name}</div>${body}`,s,{css:'padding:26px 30px;background:#1A1A1E;border:2px solid #45423C;border-radius:24px;overflow:hidden'});
- card(100,'identity_db',T('account','id · email · password_hash<br>is_admin · disabled')+T('profile','id · account_id · name'),2);
- card(690,'library_db',T('media_root · media_file','chemins du dossier vidéo')+T('media_item','title · availability · …')+T('genre · media_item_genre','')+T('favourite','profile_id · media_item_id')+T('progress','profile_id · media_item_id<br>position_seconds'),6);
- card(1280,'acquisition_db',T('acquisition_entry','title · licence · source_url<br>download_source (jamais exposé)')+T('download_job','entry_id · state<br>progress_percent · started_by'),10);
+ card(100,'homeflix_identity',T('account','id · email · password_hash<br>is_admin · disabled')+T('profile','id · account_id · name'),2);
+ card(690,'homeflix_library',T('media_root · media_file','chemins du dossier vidéo')+T('media_item','title · availability · …')+T('genre · media_item_genre','')+T('favourite','profile_id · media_item_id')+T('progress','profile_id · media_item_id<br>position_seconds'),6);
+ card(1280,'homeflix_acquisition',T('acquisition_entry','title · licence · source_url<br>download_source (jamais exposé)')+T('download_job','entry_id · state<br>progress_percent · started_by'),10);
  path('M900,320 C900,230 600,230 400,320',14,.9,{color:'#E8A33D',dash:'14 10',arrow:true});
  path('M1500,320 C1500,230 1200,230 1000,320',17,.9,{color:'#E8A33D',dash:'14 10',arrow:true});
  txt('profile_id : un simple UUID, pas de clé étrangère',420,192,'font:600 25px Inter;color:#E8A33D',14.8,.6);
