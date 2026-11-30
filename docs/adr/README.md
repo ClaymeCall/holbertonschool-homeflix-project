@@ -62,23 +62,11 @@ The pull request checklist asks whether the change needs an ADR, and reviewers c
 | [0019](0019-frontend-styling-approach.md) | CSS Modules with design tokens in CSS custom properties | Accepted |
 | [0020](0020-common-error-format-and-outage-behavior.md) | Common error format, timeouts and retries for service calls | Accepted |
 | [0021](0021-english-only-interface.md) | English-only interface, server messages shown as written (supersedes part of ADR-0020) | Accepted |
-<<<<<<< HEAD
-| [0022](0022-internal-service-calls.md) | Internal endpoints on `/internal`, blocked at the gateway, with one token per caller | Proposed |
-| [0023](0023-qbittorrent-peer-port-and-enforced-settings.md) | Publish only qBittorrent's peer port, and enforce its login and settings at every start (refines ADR-0014) | Proposed |
-| [0024](0024-service-status-by-frontend-probe.md) | Show service status by calling one administrator operation of each service | Proposed |
-| [0025](0025-accept-error-log-on-playback-timeout.md) | Accept an `ERROR` log line when a viewer's browser stops reading a video stream | Proposed |
-| [0026](0026-stateless-token-window-for-disabled-accounts.md) | Stateless services and a 15-minute token window for disabled accounts (refines ADR-0009) | Proposed |
-||||||| a49cd7c
-| [0022](0022-internal-service-calls.md) | Internal endpoints on `/internal`, blocked at the gateway, with one token per caller | Proposed |
-| [0023](0023-qbittorrent-peer-port-and-enforced-settings.md) | Publish only qBittorrent's peer port, and enforce its login and settings at every start (refines ADR-0014) | Proposed |
-| [0024](0024-service-status-by-frontend-probe.md) | Show service status by calling one administrator operation of each service | Proposed |
-| [0025](0025-accept-error-log-on-playback-timeout.md) | Accept an `ERROR` log line when a viewer's browser stops reading a video stream | Proposed |
-=======
 | [0022](0022-internal-service-calls.md) | Internal endpoints on `/internal`, blocked at the gateway, with one token per caller | Accepted |
 | [0023](0023-qbittorrent-peer-port-and-enforced-settings.md) | Publish only qBittorrent's peer port, and enforce its login and settings at every start (refines ADR-0014) | Accepted |
 | [0024](0024-service-status-by-frontend-probe.md) | Show service status by calling one administrator operation of each service | Accepted |
 | [0025](0025-accept-error-log-on-playback-timeout.md) | Accept an `ERROR` log line when a viewer's browser stops reading a video stream | Accepted |
->>>>>>> origin/main
+| [0026](0026-stateless-token-window-for-disabled-accounts.md) | Stateless services and a 15-minute token window for disabled accounts (refines ADR-0009) | Proposed |
 
 ## Decisions still to make
 
