@@ -926,7 +926,7 @@ group_unauthorized() {
 	fi
 	end
 
-	begin AS-07.6 "a disabled account cannot sign in, and its old session is refused"
+	begin AS-07.6 "a disabled account cannot sign in or renew, and its old session ends with its token"
 	local old
 	old="$(token_of user2)"
 	api admin POST "/api/identity/accounts/$USER2_ID/disable" ""
@@ -940,10 +940,9 @@ group_unauthorized() {
 	api "token:$old" GET /api/identity/auth/me ""
 	want "identity service with the old session" 401 unauthenticated
 	api "token:$old" GET /api/library/media ""
-	if [ "$CODE" = 401 ]; then
-		ok "library service with the old session: 401"
-	elif [ "$CODE" = 200 ]; then
-		limit "library service with the old session: 200 until the token expires (at most 15 min; R-10, ADR-0009, agent finding F1)"
+	# AS-07.6 accepts this window: the token stays valid until it expires (ADR-0026).
+	if [ "$CODE" = 401 ] || [ "$CODE" = 200 ]; then
+		ok "library service with the old session: $CODE (refused at the latest when the token expires, within 15 min; ADR-0026)"
 	else
 		bad "library service with the old session: $CODE"
 	fi
@@ -1256,7 +1255,7 @@ cleanup() {
 		sign_in admin "$ADMIN_EMAIL" "$ADMIN_PASSWORD" >/dev/null || true
 		titles_of_run
 		local entries line title
-		entries="$(jget "'\\n'.join(m['id'] + '|' + m['title'] for m in d)")"
+		entries="$(jget "'\\n'.join(m['id'] + '|' + m['title'] for m in d if m['title'].startswith('Acceptance ') and a[0] in m['title'])" "$RUN")"
 		while IFS= read -r line; do
 			[ -n "$line" ] || continue
 			id="${line%%|*}"; title="${line#*|}"
@@ -1265,7 +1264,9 @@ cleanup() {
 			api admin DELETE "/api/library/media/$id" ""
 			[ "$CODE" = 204 ] || echo "  could not remove title $id: $CODE" >&2
 		done <<<"$entries"
-		rm -rf "$TEST_DIR_HOST"
+		if [ -n "$MEDIA_HOST" ] && [ "$MEDIA_HOST" != / ] && [ -n "$RUN" ]; then
+			rm -rf "$TEST_DIR_HOST"
+		fi
 		if [ -n "$ADDED_ROOT_ID" ]; then
 			api admin DELETE "/api/library/roots/$ADDED_ROOT_ID" ""
 			[ "$CODE" = 204 ] || echo "  could not remove the test folder from the library: $CODE" >&2

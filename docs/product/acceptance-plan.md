@@ -243,7 +243,5 @@ These are already known, so the testers can expect them. Each one is decided in 
 
 | Criterion | What is known | Where |
 |---|---|---|
-| AS-07.6 | The library and acquisition services trust a token until it expires, so a disabled account keeps their access for up to 15 minutes. The script reports LIMIT if this happens. Finding F1 of the agent suggests rewording AS-07.6 and ACC-10. | R-10, ADR-0009, [report 001](../team/ai-agent-reports/001.md) F1 |
 | AS-06.4 | A cancelled download is shown with a **Failed** badge and "This download was cancelled.", not a dedicated "Cancelled" badge. | [J10 run](../acquisition/p2p-run.md#what-this-run-does-not-show) |
-| AS-10.3 | The review table of report 001 is empty until K11 is done, so the script fails this criterion until then. | K11 (#94) |
 | AS-06.3 | Incoming peer connections and the backup seeder were never checked, and the presentation network is not known yet. | R-21, L10 (#106) |
