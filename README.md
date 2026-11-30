@@ -114,7 +114,7 @@ The first time, HomeFlix shows **Welcome to HomeFlix**. Enter an email address a
 4. Press **Scan the folders**. Your videos appear in the list of titles. Scanning again never adds a video twice.
 5. Go back to the home page, open your film and press play. You can seek anywhere, and HomeFlix resumes where you stopped the next time you open the title.
 
-To let other people use HomeFlix, create their accounts in **Administration**, then **Accounts**. Each person chooses a profile with its own favourites and viewing progress.
+To let other people use HomeFlix, create their accounts in **Administration**, then **Accounts**. Each person chooses a profile with its own favourites and viewing progress. To remove someone, an administrator can disable their account in the same place: they can no longer sign in at once, but a session already open stays usable for up to 15 minutes (until its current token expires). A demoted or disabled administrator keeps administrator rights in the library and downloads for the same time ([ADR-0026](docs/adr/0026-stateless-token-window-for-disabled-accounts.md)).
 
 ### Getting videos by peer-to-peer
 
