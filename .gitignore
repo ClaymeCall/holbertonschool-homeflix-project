@@ -19,3 +19,6 @@ devenv.local.yaml
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Backups: database dumps, .env and the session private key (see docs/user/backup-and-restore.md)
+backup/

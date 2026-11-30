@@ -185,6 +185,10 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Technology stack | [docs/architecture/tech-stack.md](docs/architecture/tech-stack.md) |
 | Supported video format and conversion | [docs/user/supported-video-format.md](docs/user/supported-video-format.md) |
 | Configuration: variables, volumes, mounts, migrations, first administrator | [docs/user/configuration.md](docs/user/configuration.md) |
+| Backup and restore (databases, volumes, keys) | [docs/user/backup-and-restore.md](docs/user/backup-and-restore.md) |
+| Environments, NAS prerequisites and known limits | [docs/user/environments-and-limits.md](docs/user/environments-and-limits.md) |
+| Demonstration household and reset | [docs/user/configuration.md](docs/user/configuration.md#demonstration-household-and-reset) |
+| Developer workflow and test commands | [docs/development.md](docs/development.md) |
 | Torrent client: isolation and settings | [docs/acquisition/torrent-client.md](docs/acquisition/torrent-client.md) |
 | Architecture decision records | [docs/adr/](docs/adr/README.md) |
 | Risk register | [docs/risks.md](docs/risks.md) |

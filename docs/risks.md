@@ -100,7 +100,7 @@ These combine a high impact with a real chance of happening, or are directly gra
 | ID | Risk | Impact | Likelihood | Mitigation | Status | Owner |
 |---|---|---|---|---|---|---|
 | R-27 | **Data loss.** The database volume is deleted (for example `docker compose down -v`) or the disk fails, losing accounts, catalogue and progress. | High | Medium | Named volumes keep data across normal restarts (checked). A backup and restore guide covers every database (OPS-09). The README warns that `down -v` deletes data. | Planned | Clement |
-| R-28 | **The restore procedure does not work** when it is needed. | High | Low | Run a full restore once before delivery and include it in the acceptance run (TST-06). | Planned | Clement |
+| R-28 | **The restore procedure does not work** when it is needed. | High | Low | Run a full restore once before delivery and include it in the acceptance run (TST-06). | In progress: one restore run on a small installation on 2026-11-30 worked unchanged ([backup-and-restore.md](user/backup-and-restore.md#restore-test)); a run on real data, another computer and a real torrent is still to do | Clement |
 | R-29 | **Backups expose personal data or secrets** (password hashes, the torrent client's configuration). | Medium | Low | The guide says to store backups privately. The torrent client's config volume is documented as sensitive. | Planned | Clement |
 | R-30 | **The database users are created only once.** Changing a database password in `.env` later breaks the services. | Medium | Medium | Document that the init script runs only on a fresh volume, and give a reset procedure (OPS-12). | Done | Clement |
 
