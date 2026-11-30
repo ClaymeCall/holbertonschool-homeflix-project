@@ -1,8 +1,8 @@
 # ADR-0026: Stateless services and a 15-minute token window for disabled accounts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-30
-- **Deciders:** Benjamin Bommier (owner of R-10) and Clement Callejon, from the decision of 2026-11-17 recorded in R-10. Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Benjamin Bommier (owner of R-10) and Clement Callejon, from the decision of 2026-11-17 recorded in R-10. Accepted when its pull request (#207) was reviewed and merged.
 - **Related:** [ADR-0009](0009-jwt-rs256-httponly-cookie.md), [ADR-0022](0022-internal-service-calls.md), R-10, ACC-10, AS-07.6, raw_tasks.md Task 1 (steps 3, 5, 7, 9), [identity-and-permissions.md](../architecture/identity-and-permissions.md)
 
 ## Context
