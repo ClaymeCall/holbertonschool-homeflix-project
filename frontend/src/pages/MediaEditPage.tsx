@@ -1,10 +1,11 @@
 import { useCallback, useId, useRef, useState, type FormEvent, type Ref } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { describeError, isNotFound } from '../api/errors'
 import { getMedia, updateMedia, type MediaDetails, type MediaUpdate } from '../api/library'
 import { Button, ButtonLink } from '../components/Button'
 import formStyles from '../components/Form.module.css'
+import { RemoveTitleDialog } from '../components/RemoveTitleDialog'
 import { ErrorState, LoadingState } from '../components/StatusMessage'
 import { TextField } from '../components/TextField'
 import fieldStyles from '../components/TextField.module.css'
@@ -73,6 +74,8 @@ function MediaForm({ media }: { media: MediaDetails }) {
   const [errors, setErrors] = useState<Errors>({})
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const navigate = useNavigate()
   const titleRef = useRef<HTMLInputElement>(null)
   const descriptionRef = useRef<HTMLTextAreaElement>(null)
   const genresRef = useRef<HTMLInputElement>(null)
@@ -210,6 +213,29 @@ function MediaForm({ media }: { media: MediaDetails }) {
           </Button>
         </div>
       </form>
+
+      <section className={styles.section} aria-labelledby="remove-heading">
+        <h2 id="remove-heading" className={styles.heading}>
+          Remove from the catalogue
+        </h2>
+        <p className={styles.intro}>
+          The title disappears from the catalogue, with its favourites and progress. Its video file is not deleted
+          from the disk.
+        </p>
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={() => setRemoving(true)}>
+            Remove this title
+          </Button>
+        </div>
+      </section>
+
+      {removing && (
+        <RemoveTitleDialog
+          media={saved}
+          onClose={() => setRemoving(false)}
+          onRemoved={() => navigate('/admin/library', { state: { removedTitle: saved.title } })}
+        />
+      )}
     </div>
   )
 }

@@ -108,6 +108,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession({ status: 'signedOut', reason: 'signedOut' })
         }
       },
+      deleteOwnAccount: async () => {
+        await identity.deleteOwnAccount()
+        // The server cleared the cookie. The sign-in screen follows, since another account exists.
+        setSession({ status: 'signedOut', reason: 'accountDeleted' })
+      },
       completeSetup: async (credentials) => {
         await identity.createFirstAdministrator(credentials)
         setSession({ status: 'signedOut', reason: 'setupDone' })
@@ -116,13 +121,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const account = await identity.selectProfile(profileId)
         setSession({ status: 'signedIn', account })
       },
+      refreshSession: async () => {
+        try {
+          renewed(await identity.renewSession())
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 401) expire()
+          throw error
+        }
+      },
       expire,
       retry: () => {
         setSession({ status: 'checking' })
         setAttempt((value) => value + 1)
       },
     }),
-    [session, expire],
+    [session, expire, renewed],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

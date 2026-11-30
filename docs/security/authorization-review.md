@@ -50,7 +50,6 @@ Short names used for the tests that prove a refusal:
 | `PUT /profiles/{profileId}` | account | Identity scan; `ProfileIsolationAndDisabledAccountTests.administratorHasNoAccessToAnotherAccountsProfiles` (another account's profile) |
 | `DELETE /profiles/{profileId}` | account | Same |
 | `POST /profiles/{profileId}/select` | account | Same; `selectingAnotherAccountsProfileLeavesTheSessionUnchanged` |
-| `GET /ping` (demo) | anonymous | Not applicable: see [the demo](../architecture/service-to-service-demo.md) |
 
 ### Library service
 
@@ -65,7 +64,6 @@ Short names used for the tests that prove a refusal:
 | `GET /progress`, `GET /progress/{mediaId}`, `PUT /progress/{mediaId}`, `DELETE /progress/{mediaId}` | profile | Same; `ProfileDataEndpointTests.aProfileNeverSeesAnotherProfilesProgress` |
 | `PUT /internal/downloads/{entryId}`, `POST …/completed`, `POST …/failed` | service (acquisition) | Library scan; `ProfileDataDeletionTests.theAcquisitionServiceCannotUseTheIdentityServicesSecretEither` (and the reverse) |
 | `DELETE /internal/profiles/{profileId}/data` | service (identity) | Library scan; `ProfileDataDeletionTests.onlyTheIdentityServiceCanCall` |
-| `GET /demo/identity` (demo) | anonymous | Not applicable: see [the demo](../architecture/service-to-service-demo.md) |
 
 What the library scan checks, on every endpoint of each permission:
 
@@ -157,4 +155,4 @@ In the code, each service has one data source, on its own database. No service's
 |---|---|---|
 | 1 | Every operation calls the guard its contract requires, and refuses every other caller. No missing check was found. | Nothing to fix. Two scan tests added, so a new endpoint without its guard fails the build. |
 | 2 | A disabled account keeps access to the library and acquisition services until its token expires, at most 15 minutes. The identity service refuses it at once, sign-in and renewal included. AS-07.6 and ACC-10, as written, do not allow this window (finding F1 of the [first AI agent report](../team/ai-agent-reports/001.md)). | Known limit, accepted (R-10, ADR-0009). The wording of AS-07.6 and ACC-10 is for K11 (#94) to settle. |
-| 3 | The demo endpoints `GET /api/identity/ping` and `GET /api/library/demo/identity` are anonymous and not in the contracts (finding F9 of the agent report). They return no user data. | Documented here. Removing them or adding them to the contracts is for K11 (#94). |
+| 3 | The demo endpoints `GET /api/identity/ping` and `GET /api/library/demo/identity` were anonymous and not in the contracts (finding F9 of the agent report). | Removed: no anonymous endpoint is left outside the contracts. |

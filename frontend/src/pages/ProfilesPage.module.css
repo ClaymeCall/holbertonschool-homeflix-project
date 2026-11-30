@@ -74,3 +74,34 @@
 .signOut {
   align-self: flex-start;
 }
+
+.item {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rename {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.danger {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.dangerHeading {
+  font-size: 1rem;
+}
