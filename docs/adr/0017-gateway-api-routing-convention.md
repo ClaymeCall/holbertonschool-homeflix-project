@@ -1,8 +1,8 @@
 # ADR-0017: Gateway routes `/api/<service>/` and strips the prefix
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-16
-- **Deciders:** Clement Callejon. Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Clement Callejon. Accepted when its pull request was reviewed and merged.
 - **Related:** issue #22, issue #15, ADR-0013, ADR-0009
 
 ## Context
@@ -28,7 +28,7 @@ The gateway (ADR-0013) is the only entry point and must route browser requests t
 ## Consequences
 
 - Endpoints in the OpenAPI contracts have one clear public address, and the frontend calls only `/api/...` on its own origin.
-- The shape of the error JSON used by the gateway is provisional. It must be aligned with the common error format defined in issue #16.
+- The shape of the error JSON used by the gateway is provisional. It must be aligned with the common error format defined in issue #16. Note (later): ADR-0020 defined that format and the gateway's `503` body matches it ([error model](../architecture/error-model.md)).
 - A new service needs a new location block in `gateway/nginx.conf`, plus an entry in this ADR's convention.
 - The gateway sends a `Content-Security-Policy` limited to `img-src` (ADR-0018, SEC-12). It is built at start from `POSTER_ALLOWED_HOSTS` by `gateway/docker-entrypoint.d/40-poster-csp.sh` and written to `csp.inc`, which the server block includes. A location block that sets its own `add_header` would drop the server-level headers, so it must repeat them, and `gateway/tests/check-gateway.sh` checks the policy on every kind of answer.
-- HTTP Range streaming through the gateway cannot be fully verified until the library service has a streaming endpoint. It must be tested then.
+- HTTP Range streaming through the gateway cannot be fully verified until the library service has a streaming endpoint. It must be tested then. Note (later): the library service now has its streaming endpoint, and `gateway/tests/check-gateway.sh` checks Range streaming through the gateway against a stand-in service; the real library service behind the gateway is not covered by that script.

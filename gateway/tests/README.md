@@ -31,5 +31,5 @@ It starts the real `gateway/nginx.conf` in the same Nginx image as `gateway/Dock
 
 ## What it does not check
 
-- **The real library service behind the gateway.** Its stream endpoint needs a signed-in user, and the token check (issue G5, #43) is not built yet. Once it is, add a check that signs in and streams a real title through the gateway.
+- **The real library service behind the gateway.** Its stream endpoint needs a signed-in user, so this script uses a stand-in service instead of the real one. A check that signs in and streams a real title through the gateway is not part of this script.
 - **Slow clients and very large files.** Buffering is checked in the configuration, not by timing a transfer.
