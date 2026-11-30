@@ -2,14 +2,14 @@
 
 This page explains what HomeFlix stores, what to back up, how to back it up and how to restore it (OPS-09). It follows [ADR-0004](../adr/0004-docker-compose-deployment.md) (named volumes) and [ADR-0006](../adr/0006-postgresql-database-per-service.md) (one database per service), and answers the risks R-27 (data loss), R-28 (a restore that does not work), R-29 (backups that expose secrets) and R-30 (database users created only once) in the [risk register](../risks.md).
 
-> **Status: not yet tested end to end.** Every command on this page was written from `compose.yaml`, `db/init/01-create-databases.sh` and `.env.example`. **They have not yet been run on a real installation.** Until the checklist in [Restore test still to perform](#restore-test-still-to-perform) is done and ticked, treat them as a starting point, and test a restore on a copy before you rely on it (R-28).
+> **Status: not yet tested end to end.** Every command on this page was written from `compose.yaml`, `db/init/01-create-databases.sh` and `.env.example`. **They have not yet been run on a real installation.** Until the checklist in [Restore test still to perform](#restore-test-still-to-perform) is done and ticked, treat them as a starting point, and test a restore on a copy before you rely on it (R-28). The points most likely to need a change are the `pg_restore` options (`--clean`, `--role`, `--exit-on-error`), the password-free access inside the container, and the volume copy with `tar`.
 
 ## What holds state
 
 | What | Where | Holds | Back it up? |
 |---|---|---|---|
 | Volume `postgres-data` | Docker named volume (`homeflix_postgres-data` on your computer) | The three databases: accounts, profiles, catalogue, favourites, viewing progress, downloads | **Yes**, with `pg_dump` (below) |
-| Volume `qbittorrent-config` | Docker named volume | The torrent client's settings and its list of torrents. **Sensitive** (R-29) | Optional |
+| Volume `qbittorrent-config` | Docker named volume | The torrent client's configuration file, which holds the hash of the web interface password (not the password in clear), and its working files. **Sensitive** (R-29). The exact content of the volume was not inspected on a running client | Optional |
 | Volume `qbittorrent-incomplete` | Docker named volume | Downloads in progress (partial files) | **No** |
 | `MEDIA_LIBRARY_PATH` folder (`./data/library`) | Folder on your computer | Your videos. HomeFlix mounts it read-only and never writes to it | **Yes**, it is your own data. Back it up as you already do |
 | `DOWNLOADS_PATH` folder (`./data/downloads`) | Folder on your computer | Completed downloads | Optional: you can download them again |
@@ -23,11 +23,11 @@ Nothing else needs saving: the images are rebuilt from the repository with `dock
 - **Back up:** the three databases, `.env`, the `secrets/` folder and your media folder.
 - **The database dump is not enough without `.env`.** The passwords of the three database users live in `.env`. A dump does not contain them (it holds data, not the PostgreSQL users), so you need the matching `.env` to start the services again.
 - **Do not back up** `qbittorrent-incomplete`, the containers or the images.
-- **The torrent client's login and seeding limits are applied again from `.env` at every start** ([torrent-client.md](../acquisition/torrent-client.md)). The `qbittorrent-config` volume therefore mainly adds the list of torrents it knew. Skipping it loses that list, not your library.
+- **The torrent client's login and seeding limits are applied again from `.env` at every start** ([torrent-client.md](../acquisition/torrent-client.md)). The `qbittorrent-config` volume therefore adds nothing that `.env` does not already give, except what the client keeps for its own torrents (which torrents it knows and how far they got: this was not checked on a running client). Skipping it loses that, not your library. The partial files are in `qbittorrent-incomplete`, which is not backed up, so a torrent restored from this volume may have to download again.
 
 ### Keep backups private (R-29)
 
-A backup contains personal data and secrets: the password hashes of the accounts, the session private key, the database passwords and the torrent client's configuration. Store backups on a disk or in a folder that only you can read, not in a shared folder, in Git, or in a message. Use `chmod 700` on the backup folder, and encrypt it if it leaves your computer.
+A backup contains personal data and secrets: the password hashes of the accounts, the session private key, the database passwords and the torrent client's configuration (which holds the hash of its web interface password). Store backups on a disk or in a folder that only you can read, not in a shared folder, in Git, or in a message. Use `chmod 700` on the backup folder, and encrypt it if it leaves your computer.
 
 ## Back up
 
@@ -39,7 +39,7 @@ mkdir -p backup && chmod 700 backup
 
 ### The three databases
 
-One dump per database. The administrator of the PostgreSQL server (`POSTGRES_USER`, `homeflix_admin` by default) is available inside the container as `$POSTGRES_USER`, so you type no password. `-Fc` writes PostgreSQL's compressed custom format, which `pg_restore` reads.
+One dump per database. The administrator of the PostgreSQL server (`POSTGRES_USER`, `homeflix_admin` by default) is a PostgreSQL superuser (it is the user the server is created with), so it can dump all three databases (`db/init/01-create-databases.sh` revokes access for `PUBLIC` only, not for a superuser). Its name is available inside the container as `$POSTGRES_USER`. The commands type no password because the official PostgreSQL image accepts local connections inside the container without one (not tested here, see the status note). `-Fc` writes PostgreSQL's compressed custom format, which `pg_restore` reads.
 
 ```bash
 for db in homeflix_identity homeflix_library homeflix_acquisition; do
@@ -48,7 +48,7 @@ for db in homeflix_identity homeflix_library homeflix_acquisition; do
 done
 ```
 
-`-T` stops Docker from adding a terminal, which would corrupt the file. `--no-owner` leaves the owner out of the dump, because the restore sets it again. Check that each file is not empty:
+`-T` stops Docker from adding a terminal, which would corrupt the file. `--no-owner` leaves the owner out of the dump, because the restore sets it again (see `--role` below). Check that each file is not empty:
 
 ```bash
 ls -l backup/
@@ -89,7 +89,7 @@ A restore puts a backup back into a HomeFlix that has the same `.env` and keys a
 
 ### Order
 
-1. **Put the project files back.** Clone the repository, copy the saved `.env` to `.env` and the saved keys to `secrets/` (at the paths `.env` says). Create the media folders (`mkdir -p data/library data/downloads`) and restore your videos into them.
+1. **Put the project files back.** Clone the repository, copy the saved `.env` to `.env` and the saved keys to `secrets/` (at the paths `.env` says). Give the keys back the permissions of [README step 2](../../README.md#2-create-the-signing-key) (`chmod 700 secrets`, `chmod 644 secrets/jwt-private.pem`), which a plain copy may not keep: the services run as a non-root user and must be able to read the private key. Create the media folders (`mkdir -p data/library data/downloads`) and restore your videos into them.
 2. **Start only the database.** `docker compose up -d postgres`, and wait until `docker compose ps postgres` says `healthy`. On an empty volume, this first start creates the three databases and their users from the passwords in `.env` ([configuration](configuration.md#database-setup-and-migrations)). They are empty.
 3. **Stop everything that uses the databases.** `docker compose stop identity-service library-service acquisition-service`. (On a new computer they do not exist yet: that is fine.)
 4. **Restore each database** (next section).
@@ -110,9 +110,9 @@ docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d homefli
   < backup/homeflix_acquisition-YYYY-MM-DD.dump
 ```
 
-Replace `YYYY-MM-DD` with the date in the file name. Restore the three databases from the **same day**: favourites and progress in the library refer to profiles in the identity database, and downloads in the acquisition database refer to titles in the library ([consistency rules](../architecture/consistency-rules.md)).
+Replace `YYYY-MM-DD` with the date in the file name. Restore the three databases from the **same day**, so that they describe the same moment. The databases refer to each other by plain ids, with no foreign key ([data model](../architecture/data-model.md)): favourites and progress in the library refer to profiles in the identity database, a library title refers to its acquisition entry, and a download job refers to the account that started it. The [consistency rules](../architecture/consistency-rules.md) make each service tolerate a reference to something that no longer exists, so restoring dumps of different days does not corrupt anything, but it can leave favourites or progress of a profile that is gone, or a title that points to an entry the restored acquisition database does not know. Same-day dumps avoid that. Restoring the acquisition database can also leave the torrent client and the download history out of step: a restored job whose torrent is no longer in the client becomes `FAILED` (`torrent_missing`) about a minute after the service starts.
 
-Each service keeps its Flyway history in its own database (ADR-0007), so the dump carries it: at the next start a service sees its earlier migrations as applied and only runs newer ones. Restoring a dump from **a newer version** of HomeFlix into an older one is not supported.
+Each service keeps its Flyway history in its own database (ADR-0007), so the dump carries it: at the next start a service sees its earlier migrations as applied and only runs newer ones. Restoring a dump from **a newer version** of HomeFlix into an older one is not supported and was not tried: the older service would find migrations it does not know in the history.
 
 ### Restore the torrent client volume (optional)
 
@@ -164,6 +164,7 @@ R-28 asks for one full restore before delivery, included in the acceptance run (
 - [ ] Run every backup command of this page. Check that the files exist and are not empty.
 - [ ] Run `docker compose down -v` (the data is deleted on purpose).
 - [ ] Follow [Restore](#restore) from step 1 on a clean checkout, and note every command that fails or needed a change.
+- [ ] Check that the restored tables belong to the service user (the `Owner` column of `\dt` shows `homeflix_identity`, `homeflix_library` and `homeflix_acquisition`) and that `pg_restore` ended without error.
 - [ ] Walk through [How to verify a restore](#how-to-verify-a-restore): the welcome page does not reappear, and accounts, profiles, favourites and progress are back.
 - [ ] Repeat once over an existing installation (restore on top of data, without `down -v`).
 - [ ] Restore with a **new** key pair and check that users are signed out and can sign in again.
