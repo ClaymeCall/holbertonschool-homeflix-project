@@ -197,7 +197,6 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Prioritized backlog | [docs/product/backlog.md](docs/product/backlog.md) |
 | Identity and permissions design | [docs/architecture/identity-and-permissions.md](docs/architecture/identity-and-permissions.md) |
 | Cross-service consistency rules | [docs/architecture/consistency-rules.md](docs/architecture/consistency-rules.md) |
-| Demo: one service calls another | [docs/architecture/service-to-service-demo.md](docs/architecture/service-to-service-demo.md) |
 | Copyright and peer-to-peer awareness | [docs/copyright-and-p2p.md](docs/copyright-and-p2p.md) |
 | Peer-to-peer test file: rights evidence | [docs/media/p2p-test-file.md](docs/media/p2p-test-file.md) |
 | Verified acquisition entries: Big Buck Bunny and Tears of Steel | [docs/media/acquisition-entries.md](docs/media/acquisition-entries.md) |

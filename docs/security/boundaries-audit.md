@@ -75,7 +75,6 @@ No server fetches a URL that comes from a user or from stored data:
 | Service | Calls | Target |
 |---|---|---|
 | identity | `LibraryClient` (profile data deletion) | `LIBRARY_SERVICE_URL`, default `http://library-service:8082` |
-| library | `ServiceClientFactory` (service-to-service demo, D5; whether to keep it is finding F9, left to K11 #94) | `IDENTITY_SERVICE_URL`, default `http://identity-service:8081` |
 | acquisition | `LibraryClient` (handoff) | `LIBRARY_SERVICE_URL`, default `http://library-service:8082` |
 | acquisition | `QbittorrentClient` | `QBITTORRENT_URL`, `http://qbittorrent:8080` in `compose.yaml` |
 

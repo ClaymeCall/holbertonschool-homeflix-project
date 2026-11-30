@@ -27,10 +27,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
-import com.homeflix.library.demo.DemoController;
-import com.homeflix.library.demo.IdentityClient;
 import com.homeflix.library.web.ApiExceptionHandler;
 import com.sun.net.httpserver.HttpServer;
 
@@ -68,7 +68,7 @@ class ServiceCallResilienceTest {
 			catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
 			}
-			byte[] body = "{\"service\":\"identity-service\",\"status\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
+			byte[] body = "{\"service\":\"stub-service\",\"status\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
 			exchange.getResponseHeaders().add("Content-Type", MediaType.APPLICATION_JSON_VALUE);
 			try {
 				exchange.sendResponseHeaders(code, code == 200 ? body.length : -1);
@@ -101,9 +101,25 @@ class ServiceCallResilienceTest {
 		return "http://127.0.0.1:" + stub.getAddress().getPort();
 	}
 
-	private MockMvc demoEndpoint(String baseUrl) {
-		IdentityClient identity = new IdentityClient(factory.create(baseUrl));
-		return MockMvcBuilders.standaloneSetup(new DemoController(identity))
+	/** A minimal endpoint that calls the stub through a client from the factory, like a real caller would. */
+	@RestController
+	static class CallerController {
+
+		private final RestClient client;
+
+		CallerController(RestClient client) {
+			this.client = client;
+		}
+
+		@GetMapping("/call")
+		public Object call() {
+			return client.get().uri("/ping").retrieve().body(Object.class);
+		}
+
+	}
+
+	private MockMvc callerEndpoint(String baseUrl) {
+		return MockMvcBuilders.standaloneSetup(new CallerController(factory.create(baseUrl)))
 				.setControllerAdvice(new ApiExceptionHandler()).build();
 	}
 
@@ -113,9 +129,9 @@ class ServiceCallResilienceTest {
 	void aGetIsRetriedOnceAfter503AndThenSucceeds() throws Exception {
 		behaviour = n -> n == 1 ? 503 : 200;
 
-		demoEndpoint(baseUrl()).perform(get("/demo/identity"))
+		callerEndpoint(baseUrl()).perform(get("/call"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.callee.service").value("identity-service"));
+				.andExpect(jsonPath("$.service").value("stub-service"));
 		assertThat(requests.get()).isEqualTo(2);
 	}
 
@@ -166,7 +182,7 @@ class ServiceCallResilienceTest {
 	void aDependencyThatKeepsFailingGivesThe503Body() throws Exception {
 		behaviour = n -> 500;
 
-		demoEndpoint(baseUrl()).perform(get("/demo/identity"))
+		callerEndpoint(baseUrl()).perform(get("/call"))
 				.andExpect(status().isServiceUnavailable())
 				.andExpect(jsonPath("$.error").value("service_unavailable"))
 				.andExpect(jsonPath("$.message").value(UNAVAILABLE_MESSAGE))
@@ -178,7 +194,7 @@ class ServiceCallResilienceTest {
 		behaviour = n -> 0;
 
 		long start = System.nanoTime();
-		demoEndpoint(baseUrl()).perform(get("/demo/identity"))
+		callerEndpoint(baseUrl()).perform(get("/call"))
 				.andExpect(status().isServiceUnavailable())
 				.andExpect(jsonPath("$.error").value("service_unavailable"));
 		Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
@@ -192,7 +208,7 @@ class ServiceCallResilienceTest {
 	void aDependencyThatIsDownGivesThe503Body() throws Exception {
 		stub.stop(0);
 
-		demoEndpoint(baseUrl()).perform(get("/demo/identity"))
+		callerEndpoint(baseUrl()).perform(get("/call"))
 				.andExpect(status().isServiceUnavailable())
 				.andExpect(jsonPath("$.error").value("service_unavailable"))
 				.andExpect(content().string(not(containsString("Connection refused"))));
