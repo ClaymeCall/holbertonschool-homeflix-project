@@ -11,6 +11,7 @@ const reasonMessage: Record<SignedOutReason, string> = {
   expired: 'Your session has expired. Sign in again to continue.',
   signedOut: 'You are signed out. See you soon!',
   setupDone: 'The administrator account has been created. Sign in to get started.',
+  accountDeleted: 'Your account was deleted, with its profiles, favourites and progress.',
 }
 
 export function SignInPage() {

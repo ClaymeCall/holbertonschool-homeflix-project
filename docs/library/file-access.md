@@ -15,9 +15,10 @@ How the library service keeps file access inside the authorized folders. Covers 
 | Situation | Reason | Message to the user | Log |
 |---|---|---|---|
 | File does not exist or cannot be resolved | `NOT_FOUND` | "This file cannot be accessed." | Warning with the requested path |
+| The file exists but a permission stops it (permission denied, or the disk or share failed) | `UNREADABLE` | "This file cannot be accessed." | Warning with the requested path |
 | Real path is outside every authorized root | `OUTSIDE_ROOTS` | "This file cannot be accessed." | Warning with the requested and real paths |
 
-Callers map the reason to their own feedback (for example a 404 for `NOT_FOUND` and a 403 for `OUTSIDE_ROOTS`); the playback error handling is issue #66.
+The guard's own message is fixed and holds no path. For streaming, the library service maps each reason to its own answer, written in the [streaming table](#streaming-a-title-ply-03-ply-04-ply-05) below and in the [error model](../architecture/error-model.md): `NOT_FOUND` gives `404 file_not_found`, `UNREADABLE` gives `403 file_not_readable`, and `OUTSIDE_ROOTS` gives `403 access_denied`.
 
 ## Defence in depth
 

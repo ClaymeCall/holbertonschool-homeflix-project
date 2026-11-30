@@ -87,9 +87,6 @@ class EndpointPermissionTests {
 		PERMISSIONS.put("POST /internal/downloads/{entryId}/completed", Permission.ACQUISITION_SERVICE);
 		PERMISSIONS.put("POST /internal/downloads/{entryId}/failed", Permission.ACQUISITION_SERVICE);
 		PERMISSIONS.put("DELETE /internal/profiles/{profileId}/data", Permission.IDENTITY_SERVICE);
-		// The service-to-service demo (D5), not in the contract, anonymous on purpose: see
-		// docs/architecture/service-to-service-demo.md.
-		PERMISSIONS.put("GET /demo/identity", Permission.ANONYMOUS);
 	}
 
 	/** The title sent in bodies, so what an allowed call creates can be removed. */
@@ -129,7 +126,7 @@ class EndpointPermissionTests {
 	}
 
 	@Test
-	void anonymousCallersAreRefusedEverywhereButTheDemo() throws Exception {
+	void anonymousCallersAreRefusedEverywhere() throws Exception {
 		expect(Set.of(Permission.ACCOUNT, Permission.ADMIN, Permission.PROFILE, Permission.ACQUISITION_SERVICE,
 				Permission.IDENTITY_SERVICE), request -> request, 401);
 	}

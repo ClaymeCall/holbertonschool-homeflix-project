@@ -76,7 +76,7 @@ build(infra): add postgres healthcheck to compose.yaml
 - Link the issue with `Closes #<number>` so it closes on merge.
 - Keep PRs small enough to review in one sitting.
 - Explain how you tested the change.
-- Make sure the CI checks pass once CI is in place.
+- Make sure the CI checks pass (GitHub Actions, `.github/workflows/ci.yml`).
 
 ### Reviews
 

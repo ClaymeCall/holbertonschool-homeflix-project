@@ -164,7 +164,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/Account'
         '401':
-          $ref: './common.yaml#/components/responses/Unauthenticated'
+          description: >
+            No valid session (`unauthenticated`). The answer also clears the session cookie
+            (`Set-Cookie` with an empty value and `Max-Age=0`), since it no longer holds a usable session.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/ClearedSessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Error'
         '503':
           $ref: './common.yaml#/components/responses/ServiceUnavailable'
 
@@ -185,7 +194,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/Account'
         '401':
-          $ref: './common.yaml#/components/responses/Unauthenticated'
+          description: >
+            No valid session (`unauthenticated`). The answer also clears the session cookie
+            (`Set-Cookie` with an empty value and `Max-Age=0`), since it no longer holds a usable session.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/ClearedSessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Error'
         '503':
           $ref: './common.yaml#/components/responses/ServiceUnavailable'
     delete:

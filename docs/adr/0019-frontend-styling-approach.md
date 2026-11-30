@@ -1,8 +1,8 @@
 # ADR-0019: CSS Modules with design tokens in CSS custom properties
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-17
-- **Deciders:** Thomas Rousseau (frontend lead). Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Thomas Rousseau (frontend lead). Accepted when its pull request was reviewed and merged.
 - **Related:** issue #35, ADR-0005, ADR-0016, requirements ARC-09, UX-02, UX-03 and UX-04
 
 ## Context

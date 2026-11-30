@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { describeError } from '../api/errors'
 import {
@@ -14,6 +15,7 @@ import {
 import { Button, ButtonLink } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import formStyles from '../components/Form.module.css'
+import { RemoveTitleDialog } from '../components/RemoveTitleDialog'
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessage'
 import { TextField } from '../components/TextField'
 import { formatDateTime } from '../format'
@@ -38,8 +40,22 @@ const INACCESSIBLE_REASON: Record<InaccessibleRootError, string> = {
 export function LibraryPage() {
   const roots = useAsync(listRoots)
   const media = useAsync(listAllMedia)
-  const [notice, setNotice] = useState<Notice | null>(null)
+  // Removing a title from its edit page comes back here with its name.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const state = location.state as { removedTitle?: string } | null
+  const [notice, setNotice] = useState<Notice | null>(() =>
+    state?.removedTitle
+      ? { kind: 'success', text: `${state.removedTitle} was removed from the catalogue. Its video file was not deleted.` }
+      : null,
+  )
+  // The notice is shown once: the history entry is rewritten without it, so a reload does not bring it back.
+  const hadRemovedTitle = Boolean(state?.removedTitle)
+  useEffect(() => {
+    if (hadRemovedTitle) navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [hadRemovedTitle, navigate, location.pathname, location.search])
   const [removing, setRemoving] = useState<Root | null>(null)
+  const [removingTitle, setRemovingTitle] = useState<{ id: string; title: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [scanning, setScanning] = useState(false)
   const [report, setReport] = useState<ScanReport | null>(null)
@@ -169,7 +185,8 @@ export function LibraryPage() {
         <h2 id="titles-heading" className={styles.heading}>
           Titles
         </h2>
-        <p className={styles.intro}>Complete or correct the information of a title. A scan never overwrites it.</p>
+        <p className={styles.intro}>Complete or correct the information of a title. A scan never overwrites it. Removing a title only
+          takes it off the catalogue: its video file stays on the disk.</p>
         {media.state.status === 'loading' && <LoadingState label="Loading the titles…" />}
         {media.state.status === 'error' && (
           <ErrorState title="The titles cannot be shown" message={describeError(media.state.error)} onRetry={media.reload} />
@@ -185,18 +202,42 @@ export function LibraryPage() {
                 <li key={title.id} className={styles.row}>
                   <span className={styles.itemTitle}>{title.title}</span>
                   <span className={styles.meta}>{availabilityLabel[title.availability]}</span>
-                  <ButtonLink
-                    to={`/admin/library/media/${encodeURIComponent(title.id)}`}
-                    variant="secondary"
-                    aria-label={`Edit ${title.title}`}
-                  >
-                    Edit
-                  </ButtonLink>
+                  <div className={styles.rowActions}>
+                    <ButtonLink
+                      to={`/admin/library/media/${encodeURIComponent(title.id)}`}
+                      variant="secondary"
+                      aria-label={`Edit ${title.title}`}
+                    >
+                      Edit
+                    </ButtonLink>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setRemovingTitle({ id: title.id, title: title.title })}
+                      aria-label={`Remove ${title.title} from the catalogue`}
+                    >
+                      Remove
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
           ))}
       </section>
+
+      {removingTitle && (
+        <RemoveTitleDialog
+          media={removingTitle}
+          onClose={() => setRemovingTitle(null)}
+          onRemoved={() => {
+            setNotice({
+              kind: 'success',
+              text: `${removingTitle.title} was removed from the catalogue. Its video file was not deleted.`,
+            })
+            setRemovingTitle(null)
+            media.reload()
+          }}
+        />
+      )}
 
       {removing && (
         <Dialog

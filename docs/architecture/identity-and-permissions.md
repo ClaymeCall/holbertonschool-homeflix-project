@@ -78,9 +78,9 @@ No service reads the identity service's tables or calls it to validate a request
 | `Caller` | `accountId`, `admin`, `profileId`: what the token says. |
 | `CallerProvider` | Finds the caller of a request. The implementation, `TokenCallerProvider`, reads only the `homeflix_token` cookie: an `Authorization` header, a parameter or a header such as `X-Account-Id` is ignored (R-06). |
 | `SessionTokenVerifier` | Library and acquisition: steps 2 and 3, with the public key read from `JWT_PUBLIC_KEY_FILE`. The identity service uses its own `TokenService`, which applies the same rules. |
-| `AccessGuard` | `requireAccount(request)` and `requireAdmin(request)`. Each protected controller method starts with one of them; it throws `UnauthenticatedException` (401) or `ForbiddenException` (403), turned into the common error body by the service's `ApiExceptionHandler`. |
+| `AccessGuard` | `requireAccount(request)` and `requireAdmin(request)`; the library service's guard also has `requireProfile(request)` (see below). Each protected controller method starts with one of them; it throws `UnauthenticatedException` (401) or `ForbiddenException` (403), turned into the common error body by the service's `ApiExceptionHandler`. |
 
-A service starts only with a valid key file (2048-bit RSA at least), and its tests use a public key from `src/test/resources` (its private key was discarded) or a key pair generated for the run. The guard calls are explicit, so a new endpoint is protected only if its method calls the guard: reviews check it, and the authorization review (K4) goes through every endpoint. In the identity service, `AuthenticationAndAuthorizationTests` also scans every mapped endpoint and fails if one that is not on its anonymous list (the `x-permission: anonymous` operations of the contract) answers an anonymous request with anything but 401 (or 400 when the endpoint reads a body, which is validated before the guard runs). A `requireProfile` check (403 `profile_not_selected`) is added with the first operation that needs a profile.
+A service starts only with a valid key file (2048-bit RSA at least), and its tests use a public key from `src/test/resources` (its private key was discarded) or a key pair generated for the run. The guard calls are explicit, so a new endpoint is protected only if its method calls the guard: reviews check it, and the authorization review (K4) goes through every endpoint. In the identity service, `AuthenticationAndAuthorizationTests` also scans every mapped endpoint and fails if one that is not on its anonymous list (the `x-permission: anonymous` operations of the contract) answers an anonymous request with anything but 401 (or 400 when the endpoint reads a body, which is validated before the guard runs). The library service's `AccessGuard` also has `requireProfile(request)`, which returns the `profileId` claim or answers 403 `profile_not_selected`; the favourites and viewing progress operations use it. The identity service has no `requireProfile`: none of its operations needs a profile.
 
 The CSRF rules of the identity service (Fetch Metadata filter, JSON-only bodies, no CORS) apply to the library and acquisition services too: each has the same `CrossSiteRequestFilter`.
 
@@ -96,13 +96,13 @@ CI checks on every pull request that only the gateway (and the torrent peer port
 
 ## Roles and permissions
 
-Two roles, stored as `account.is_admin` (requirements, open question 3). A signed-in user without an active profile can only do the operations marked "account".
+Two roles, stored as `account.is_admin` (requirements, open question 3). A signed-in user without an active profile can only do the operations marked "account": that includes browsing the catalogue and streaming. Only favourites and viewing progress need a profile.
 
 | Level | Who | Used for |
 |---|---|---|
 | `anonymous` | Nobody signed in | Setup status, first administrator creation, sign-in, sign-out |
-| `account` | Any signed-in, enabled account | Profiles of its own account, the session |
-| `profile` | An account with an active profile in the token | Browsing the catalogue, streaming, favourites, progress |
+| `account` | Any signed-in, enabled account | Profiles of its own account, the session, browsing the catalogue, streaming |
+| `profile` | An account with an active profile in the token | Favourites, viewing progress |
 | `admin` | An account with `admin = true` | Everything above for an account, plus management |
 
 | Operation | Anonymous | User | Administrator |
@@ -112,8 +112,8 @@ Two roles, stored as `account.is_admin` (requirements, open question 3). A signe
 | Renew the session, read the current account | no | yes | yes |
 | List, create, delete and select own profiles | no | yes | yes |
 | Delete own account, with its profiles and their data (SEC-07) | no | yes | yes |
-| Browse the catalogue, search, filter by genre | no | profile | profile |
-| Stream a title | no | profile | profile |
+| Browse the catalogue, search, filter by genre | no | account | account |
+| Stream a title | no | account | account |
 | Favourites and viewing progress | no | own profile | own profile |
 | Add, list and remove authorized folders; start an indexing | no | no | yes |
 | Edit a title's metadata, remove a catalogue entry | no | no | yes |
@@ -134,7 +134,7 @@ The account and the profile always come from the token.
 
 - No endpoint takes an account id or a profile id as input to say *whose* data to read. Library routes such as `/favourites` and `/progress` have no profile in their path: the service uses the `profileId` claim (PRF-04, R-06).
 - Where an id is in the URL, it identifies a resource of the caller, and the service checks ownership. `DELETE /profiles/{profileId}` and `POST /profiles/{profileId}/select` look the profile up **by id and by the account in the token**. A profile of another account answers 404, exactly like one that does not exist, so ids cannot be probed.
-- A catalogue operation that needs a profile and finds none in the token answers 403 `profile_not_selected`.
+- A favourites or viewing progress operation that finds no profile in the token answers 403 `profile_not_selected`. Browsing the catalogue and streaming need only a signed-in account.
 - Ids are random uuids (data model conventions), but this is defence in depth: the protection is the ownership check, not the secrecy of the id.
 - Tests: profile isolation and disabled accounts (G11, see "Tests (TST-02)"), and a review of authorization in every service (K4).
 
@@ -182,7 +182,7 @@ If a profile is deleted while its id is still in a live token, the token stays v
 
 - **XSS (R-09):** the cookie is `HttpOnly`, so a script cannot read the token. User text is rendered safely (SEC-03).
 - **CSRF (R-09):** `SameSite=Strict`, and the frontend and APIs share one origin through the gateway (ADR-0013). Operations that change state use `POST`, `PUT` or `DELETE`, never `GET`. The identity service endpoints are reviewed below (G3); the whole application is reviewed in K5.
-- **Cookie flags:** `Secure` is added when HomeFlix is served over HTTPS, which is a requirement for any Internet exposure (L8).
+- **Cookie flags:** `Secure` is added only when the identity service property `homeflix.session.cookie-secure` is `true`. It is `false` by default (`application.yaml`), `compose.yaml` does not set it, and the gateway listens on plain HTTP (port 8080) with no TLS. HTTPS is therefore not provided by the repository: serving HomeFlix over HTTPS (a TLS-terminating proxy in front of the gateway) and turning this property on are both left to the operator, and are a requirement for any Internet exposure (L8). Over plain HTTP a `Secure` cookie would not be sent back by the browser, so the two must be changed together.
 - **Direct calls (R-12):** services publish no port to the host. Even so, each one verifies the token itself, so a request that bypasses the gateway is still refused.
 - **Errors (SEC-04):** a bad token, a wrong password and a missing permission each get a short message without technical details. Reasons go to the server log.
 - **Brute force:** not limited in the MVP. Slow BCrypt hashing makes it costly. A delay or lockout after repeated failures is listed as a future extension.
@@ -232,8 +232,8 @@ Settled here, as ADR-0009 asks:
 - Active profile: a re-issued cookie carrying `profileId`.
 - Key distribution: private key in the identity container only, public key mounted into every service.
 
+Resolved since this design was written: the frontend renews the session on a timer and when a hidden tab becomes visible again (see "Expiry and renewal"), and calls from one service to another use `/internal` endpoints with an `X-Service-Token`, not routed by the gateway ([ADR-0022](../adr/0022-internal-service-calls.md)).
+
 Still open:
 
-1. **Frontend renewal.** The frontend (#117) renews once when a request answers 401. With the rule above, a token that has already expired cannot be renewed, so that renewal only works if it happens before expiry. The frontend must renew on a timer and on tab focus. To be agreed with Thomas **before #117 is merged**, otherwise playback stops after 15 minutes.
-2. **Calls from one service to another.** Operations such as deleting a profile's data in the library, or the acquisition handoff, are made by a service, not by a user. The gateway must not route them, and the receiving service must know the caller is a trusted service. The mechanism is part of the cross-service rules (issue #13) and the inter-service identity work (G5).
-3. **Token size and the `admin` claim.** If the roles ever grow beyond administrator and user, the claim becomes a list. Not needed for the MVP.
+1. **Token size and the `admin` claim.** If the roles ever grow beyond administrator and user, the claim becomes a list. Not needed for the MVP.
