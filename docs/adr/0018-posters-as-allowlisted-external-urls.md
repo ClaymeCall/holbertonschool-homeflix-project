@@ -1,8 +1,8 @@
 # ADR-0018: Posters are external image URLs from an allowed host list
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-17
-- **Deciders:** Clement Callejon. Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Clement Callejon. Accepted when its pull request was reviewed and merged.
 - **Related:** issue #6, requirements CAT-05, CAT-10, CAT-11 and SEC-12, ADR-0013, ADR-0017
 
 ## Context

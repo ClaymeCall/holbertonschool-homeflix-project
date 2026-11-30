@@ -21,6 +21,6 @@ We will use **Nginx** as the only publicly exposed component. It serves the buil
 ## Consequences
 
 - One origin for the frontend and APIs, so no cross-origin configuration is needed.
-- Only the gateway publishes a port. Services, databases and qBittorrent are not reachable from outside.
+- Only the gateway publishes a port. Services, databases and qBittorrent are not reachable from outside. Refinement: [ADR-0023](0023-qbittorrent-peer-port-and-enforced-settings.md) also publishes qBittorrent's BitTorrent peer port (TCP and UDP) so that peers can connect. Its web interface and API stay unpublished, and the gateway has no route to them.
 - The gateway does not authenticate requests, so services must never assume a request has already been checked.
 - Gateway configuration lives in the repository and must be tested for the video route and for blocked internal paths.

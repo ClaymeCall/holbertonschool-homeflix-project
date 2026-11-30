@@ -12,13 +12,18 @@ flowchart LR
         gateway["Gateway (Nginx)<br/>serves the React app, routes /api/*<br/>only published port"]
         identity["Identity service<br/>accounts, roles, profiles, JWT"]
         library["Library service<br/>indexing, catalogue, streaming, progress"]
-        acquisition["Acquisition service<br/>verified catalogue, downloads"]
         postgres[("PostgreSQL<br/>3 databases, 3 users")]
     end
 
-    subgraph p2p [p2p network]
-        qbit["qBittorrent<br/>no published port"]
+    subgraph both [backend and p2p networks]
+        acquisition["Acquisition service<br/>verified catalogue, downloads"]
     end
+
+    subgraph p2p [p2p network]
+        qbit["qBittorrent<br/>web UI not published,<br/>peer port published"]
+    end
+
+    peers([BitTorrent peers])
 
     media[/"Media library<br/>(read-only mount)"/]
     downloads[/"Downloads folder"/]
@@ -36,12 +41,13 @@ flowchart LR
     acquisition --- postgres
 
     acquisition -->|qBittorrent API| qbit
+    peers <-->|peer port, TCP and UDP| qbit
     qbit -->|writes| downloads
     library -->|reads, read-only| media
     library -->|reads, read-only| downloads
 ```
 
-Solid arrows are the request path or data access. Dotted arrows are calls between services (ADR-0008). Only the gateway publishes a port. The acquisition service is the only one on both networks, so it is the only service that can reach qBittorrent.
+Solid arrows are the request path or data access. Dotted arrows are calls between services (ADR-0008). Only two ports are published: the gateway's, and qBittorrent's BitTorrent peer port (TCP and UDP), so that other peers can connect ([ADR-0023](../adr/0023-qbittorrent-peer-port-and-enforced-settings.md)). qBittorrent's web interface and API are not published. The acquisition service is the only service on both networks, so it is the only one that can reach them.
 
 ## Responsibilities
 
@@ -75,8 +81,8 @@ A distributed monolith is several containers that cannot work, change or fail in
 
 | Concern | Decision |
 |---|---|
-| Entry point | One published port, on the gateway ([ADR-0013](../adr/0013-nginx-gateway.md)). |
-| Networks | `backend` for the gateway, services and PostgreSQL. `p2p` is private between the acquisition service and qBittorrent. |
+| Entry point | One published port for the application, on the gateway ([ADR-0013](../adr/0013-nginx-gateway.md)). The only other published port is qBittorrent's BitTorrent peer port, never its web interface ([ADR-0023](../adr/0023-qbittorrent-peer-port-and-enforced-settings.md)). |
+| Networks | `backend` for the gateway, services and PostgreSQL. `p2p` is private between the acquisition service and qBittorrent (the acquisition service is on both networks). |
 | Source media | Mounted read-only into the library service (LIB-11). |
 | Downloads | qBittorrent writes to the downloads folder. The library service mounts it read-only (ACQ-06). |
 | Persistent data | Named volumes for PostgreSQL and the qBittorrent configuration (OPS-04). |

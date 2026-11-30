@@ -57,15 +57,15 @@ The pull request checklist asks whether the change needs an ADR, and reviewers c
 | [0014](0014-qbittorrent-p2p-client.md) | Headless qBittorrent as the peer-to-peer client (port rule refined by ADR-0023) | Accepted |
 | [0015](0015-mp4-h264-aac-video-format.md) | MP4 with H.264 video and AAC audio as the supported format | Accepted |
 | [0016](0016-typescript-frontend.md) | TypeScript for the frontend | Accepted |
-| [0017](0017-gateway-api-routing-convention.md) | Gateway routes `/api/<service>/` and strips the prefix | Proposed |
-| [0018](0018-posters-as-allowlisted-external-urls.md) | Posters are external image URLs from an allowed host list | Proposed |
-| [0019](0019-frontend-styling-approach.md) | CSS Modules with design tokens in CSS custom properties | Proposed |
-| [0020](0020-common-error-format-and-outage-behavior.md) | Common error format, timeouts and retries for service calls | Proposed |
+| [0017](0017-gateway-api-routing-convention.md) | Gateway routes `/api/<service>/` and strips the prefix | Accepted |
+| [0018](0018-posters-as-allowlisted-external-urls.md) | Posters are external image URLs from an allowed host list | Accepted |
+| [0019](0019-frontend-styling-approach.md) | CSS Modules with design tokens in CSS custom properties | Accepted |
+| [0020](0020-common-error-format-and-outage-behavior.md) | Common error format, timeouts and retries for service calls | Accepted |
 | [0021](0021-english-only-interface.md) | English-only interface, server messages shown as written (supersedes part of ADR-0020) | Accepted |
-| [0022](0022-internal-service-calls.md) | Internal endpoints on `/internal`, blocked at the gateway, with one token per caller | Proposed |
-| [0023](0023-qbittorrent-peer-port-and-enforced-settings.md) | Publish only qBittorrent's peer port, and enforce its login and settings at every start (refines ADR-0014) | Proposed |
-| [0024](0024-service-status-by-frontend-probe.md) | Show service status by calling one administrator operation of each service | Proposed |
-| [0025](0025-accept-error-log-on-playback-timeout.md) | Accept an `ERROR` log line when a viewer's browser stops reading a video stream | Proposed |
+| [0022](0022-internal-service-calls.md) | Internal endpoints on `/internal`, blocked at the gateway, with one token per caller | Accepted |
+| [0023](0023-qbittorrent-peer-port-and-enforced-settings.md) | Publish only qBittorrent's peer port, and enforce its login and settings at every start (refines ADR-0014) | Accepted |
+| [0024](0024-service-status-by-frontend-probe.md) | Show service status by calling one administrator operation of each service | Accepted |
+| [0025](0025-accept-error-log-on-playback-timeout.md) | Accept an `ERROR` log line when a viewer's browser stops reading a video stream | Accepted |
 
 ## Decisions still to make
 

@@ -1,8 +1,8 @@
 # ADR-0022: Internal service calls on `/internal` paths with one token per caller
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-18
-- **Deciders:** Clement Callejon. Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Clement Callejon. Accepted when its pull request was reviewed and merged.
 - **Related:** issue #13, ADR-0008, ADR-0009, ADR-0013, ADR-0017, risk R-12, [consistency rules](../architecture/consistency-rules.md)
 
 ## Context

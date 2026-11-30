@@ -1,8 +1,8 @@
 # ADR-0023: Publish only qBittorrent's peer port, and enforce its login and settings at every start
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-18
-- **Deciders:** Thomas Rousseau, after the risk review of 2026-11-17 (Clement Callejon) that decided to publish the peer port (R-21) and to take the login from `.env` (R-18). Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Thomas Rousseau, after the risk review of 2026-11-17 (Clement Callejon) that decided to publish the peer port (R-21) and to take the login from `.env` (R-18). Accepted when its pull request was reviewed and merged.
 - **Related:** ADR-0014 (refines its "publishes no port" sentence), ADR-0004, ADR-0013, ADR-0017, issue J4 (#77), risks R-16, R-18, R-20, R-21
 
 ## Context

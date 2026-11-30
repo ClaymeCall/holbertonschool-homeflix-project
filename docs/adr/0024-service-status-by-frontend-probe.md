@@ -1,8 +1,8 @@
 # ADR-0024: Show service status by calling one administrator operation of each service
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-21
-- **Deciders:** Thomas Rousseau (frontend lead). Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Thomas Rousseau (frontend lead). Accepted when its pull request was reviewed and merged.
 - **Related:** issue K1 (#84), ADR-0017, ADR-0020, ADR-0021
 
 ## Context

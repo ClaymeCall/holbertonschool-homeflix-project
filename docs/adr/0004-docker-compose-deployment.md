@@ -20,6 +20,6 @@ We will run the frontend, gateway, business services, databases and the BitTorre
 
 ## Consequences
 
-- Only the gateway publishes a port to the host (see ADR-0013). Everything else stays on the internal Compose network.
+- Only the gateway publishes a port to the host (see ADR-0013). Everything else stays on the internal Compose network. Refinement: [ADR-0023](0023-qbittorrent-peer-port-and-enforced-settings.md) also publishes qBittorrent's BitTorrent peer port (TCP and UDP), never its web interface.
 - Persistent data (databases, qBittorrent state) uses named volumes, and the backup and restore guide must cover them.
 - Docker and Compose become prerequisites in the README.

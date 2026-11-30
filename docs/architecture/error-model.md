@@ -1,6 +1,6 @@
 # Error model and outage behavior
 
-How HomeFlix reports errors and behaves when a service is down or slow. Covers ARC-08, SEC-04 and PLY-05, and risks R-23 and R-24. The decisions are in [ADR-0020](../adr/0020-common-error-format-and-outage-behavior.md). The implementation is issue #36.
+How HomeFlix reports errors and behaves when a service is down or slow. Covers ARC-08, SEC-04 and PLY-05, and risks R-23 and R-24. The decisions are in [ADR-0020](../adr/0020-common-error-format-and-outage-behavior.md). The implementation is in place in the three services.
 
 ## Error format
 
@@ -47,7 +47,7 @@ The interface is English only ([ADR-0021](../adr/0021-english-only-interface.md)
 | Code | Status | Message | When |
 |---|---|---|---|
 | `setup_already_completed` | 409 | HomeFlix is already set up. Sign in instead. | First-run setup after an administrator exists. |
-| `last_administrator` | 409 | HomeFlix needs at least one administrator. Make another account an administrator first. | Disabling or demoting the last enabled administrator (G8). |
+| `last_administrator` | 409 | HomeFlix needs at least one administrator. Make another account an administrator first. | Disabling, demoting or deleting the last enabled administrator, including an administrator deleting their own account (G8). |
 | `invalid_credentials` | 401 | The email or password is incorrect. | Sign-in with an unknown email, a wrong password or a disabled account. One answer for all three, so accounts are not revealed (ACC-10). |
 | `profile_limit_reached` | 409 | This account already has the maximum number of profiles. | Creating a sixth profile. |
 | `profile_name_taken` | 409 | A profile with this name already exists. | A profile name already used in the account. |
@@ -69,6 +69,10 @@ The interface is English only ([ADR-0021](../adr/0021-english-only-interface.md)
 | `scan_in_progress` | 409 | A scan is already running. Try again when it has finished. | An indexing is requested while one is running. |
 | `media_not_available` | 409 | This title is still downloading and cannot be played yet. | Streaming a title that has no file yet. |
 | `range_not_satisfiable` | 416 | This part of the video is not available. | A byte range outside the file, or several ranges. |
+| `invalid_path` | 400 | This file path is not valid. | Internal call: the handoff of a completed download names a path that is not valid. |
+| `downloads_folder_not_authorized` | 409 | The downloads folder is not authorized. | Internal call: the handoff of a completed download, while the downloads folder is not an authorized folder. An administrator adds it in the administration area. |
+| `file_not_available` | 409 | The downloaded file cannot be used. | Internal call: the completed file is missing, is not a readable regular file, or is not a supported video. |
+| `not_downloading` | 409 | This title is not being downloaded. | Internal call: a completion is reported for a title that is not in the downloading state (the download already failed or was cancelled). |
 | `already_in_library` | 409 | This title is already in the library. | Internal call: a download is started for a title that is already available. The administrator's start is refused with the same code and message, and no download is recorded. |
 
 `file_not_found`, `file_not_readable` and `access_denied` have different codes and messages, so the user can tell a missing file from a permission problem (PLY-05), but none ever says where the file is. `format_not_supported` is also the outcome reported for a video found during indexing in an unsupported format (see [media identification rules](../library/media-identification.md)). Such a file is not indexed, so it normally never reaches the play endpoint, which answers 415 if one ever does.
@@ -121,7 +125,7 @@ A message is written for the person using HomeFlix, in English (PLY-05, SEC-04):
 
 ## Tests
 
-Issue #36 covers a slow dependency (timeout gives 503), a failing one (one retry for GET, none for POST, then 503), and the shape of the body without technical details (R-24, TST-05).
+Tests cover a slow dependency (timeout gives 503), a failing one (one retry for GET, none for POST, then 503), and the shape of the body without technical details (R-24, TST-05).
 
 Each service's `ApiExceptionHandlerTest` also checks that a database that is down gives the same 503, with no JDBC URL, host or SQL in the body. Only "down" is covered for now: no query timeout is configured (no `statement_timeout`, no `spring.jdbc.template.query-timeout`), so a slow query or an exhausted connection pool waits (30 s by default for Hikari) instead of giving a 503. The handlers already map `QueryTimeoutException`, so a timeout set later needs no handler change.
 
@@ -131,7 +135,7 @@ Each service's `ApiExceptionHandlerTest` also checks that a database that is dow
 |---|---|---|---|
 | Common error body and handler | `web/ApiError`, `web/ApiExceptionHandler` | same | same |
 | Dependency failure and database outage to 503 | `web/ServiceUnavailableException` and the handler (also maps `DataAccessResourceFailureException`, `CannotCreateTransactionException` and `QueryTimeoutException`) | same | same |
-| Timeouts and GET retry for outgoing calls | `client/ServiceClientFactory`, `client/RetryingGetInterceptor` | added with its first outgoing call (handoff to the library, qBittorrent) | `client/LibraryClient`: 2 s and 5 s timeouts, no retry because its only call is a DELETE |
+| Timeouts and GET retry for outgoing calls | `client/ServiceClientFactory`, `client/RetryingGetInterceptor` | `client/ServiceClientFactory`, `client/RetryingGetInterceptor` (used for the calls to the library and to qBittorrent) | `client/LibraryClient`: 2 s and 5 s timeouts, no retry because its only call is a DELETE |
 
 The timeouts and the retry are configuration under `homeflix.http-client` (`connect-timeout`, `read-timeout`, `retries`, `retry-pause`), with the values of the table above as defaults. The library handler also maps the media file errors (`file_not_found`, `file_not_readable`, `access_denied`).
 

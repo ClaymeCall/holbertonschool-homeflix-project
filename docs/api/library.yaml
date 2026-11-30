@@ -430,7 +430,6 @@ paths:
                   value:
                     error: file_not_readable
                     message: HomeFlix cannot read the file for this title. Ask an administrator to check the permissions of the folder.
-                    message: You do not have access to this video.
         '404':
           description: The title does not exist (`not_found`), or its file is missing from disk (`file_not_found`).
           content:

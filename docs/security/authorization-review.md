@@ -13,7 +13,7 @@ Audit of every operation of every service: forbidden operations are refused even
 
 No service trusts the gateway or the interface. Each one reads the caller from the signed session cookie and checks it itself (ADR-0009, ADR-0013):
 
-- **identity** and **library**: every operation calls `AccessGuard.requireAccount`, `requireAdmin` or `requireProfile` first. A `profile` operation takes the profile from the token, never from the request.
+- **identity** and **library**: every operation calls `AccessGuard.requireAccount` or `requireAdmin` first, and in the library the favourites and progress operations call `requireProfile` (the identity service has no `requireProfile`). A `profile` operation takes the profile from the token, never from the request.
 - **acquisition**: every controller is `@AdminOnly`, checked by an interceptor before the operation runs.
 - **`/internal` operations of the library** (ADR-0022): `ServiceTokenGuard` checks the caller's own secret in `X-Service-Token`. A session cookie is never accepted there, and each secret opens only its own caller's operations. The gateway does not route `/internal` at all.
 

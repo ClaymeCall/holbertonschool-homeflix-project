@@ -1,8 +1,8 @@
 # ADR-0025: Accept an `ERROR` log line when a viewer's browser stops reading a video stream
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-24
-- **Deciders:** Clement Callejon. Awaiting review by another learner, as required by the ADR process.
+- **Deciders:** Clement Callejon. Accepted when its pull request was reviewed and merged.
 - **Related:** issue J10 (#83), pull request #178, [p2p-run.md](../acquisition/p2p-run.md), ADR-0020
 
 ## Context
