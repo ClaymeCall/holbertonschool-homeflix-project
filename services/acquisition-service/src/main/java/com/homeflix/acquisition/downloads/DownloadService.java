@@ -127,6 +127,27 @@ public class DownloadService {
 		return get(jobId);
 	}
 
+	/**
+	 * Removes a finished download from the history. Only the record goes: the library keeps its title, and a file
+	 * or torrent left by a failure is not touched. An active download is cancelled first, never deleted. A failure that
+	 * keeps its torrent and file for a new start (handoff_failed, file_unreadable) is refused too: deleting its job
+	 * would leave the torrent in the client for good, since the torrents are found through their jobs.
+	 */
+	public void delete(UUID jobId) {
+		transaction.executeWithoutResult(status -> {
+			// Under the job's lock, so a cancel or a status update cannot cross the delete.
+			downloads.lock(jobId).orElseThrow(NotFoundException::new);
+			if (!downloads.deleteFinished(jobId)) {
+				String code = downloads.find(jobId).map(Download::errorCode).orElse(null);
+				boolean kept = FailureMessages.HANDOFF_FAILED.equals(code) || FailureMessages.FILE_UNREADABLE.equals(code);
+				throw new RejectedRequestException(HttpStatus.CONFLICT, "download_not_deletable", kept
+						? "This download cannot be deleted: its file is kept so that you can start it again."
+						: "This download cannot be deleted yet. Cancel it if it is still running, or try again in a moment.");
+			}
+		});
+		log.info("Download {} deleted from the history", jobId);
+	}
+
 	/** Every download, newest first, for the download screen (ACQ-04). */
 	public List<Download> list() {
 		return downloads.findAll();

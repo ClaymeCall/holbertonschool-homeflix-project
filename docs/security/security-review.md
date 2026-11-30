@@ -71,7 +71,7 @@ No `GET` operation changes anything (checked in every controller), so the safe m
 Tests:
 
 - identity: `SessionTests.crossSiteStateChangingRequestIsRefused`, `AccountManagementTests.crossSiteRequestIsRefused`, `AccountDeletionTests.anonymousAndCrossSiteRequestsAreRefused`, `AuthenticationAndAuthorizationTests.crossSiteAdministratorRequestIsRefused`.
-- library and acquisition: **`CrossSiteRequestTests`, added by this review.** The filter was in both services but untested there. The test finds every state-changing endpoint by scanning the application (13 in the library, 2 in acquisition) and checks that a `cross-site` or `same-site` request is refused with `403 forbidden` even with a valid administrator session, while `same-origin` and `none` are let through to the guard.
+- library and acquisition: **`CrossSiteRequestTests`, added by this review.** The filter was in both services but untested there. The test finds every state-changing endpoint by scanning the application (13 in the library, 3 in acquisition) and checks that a `cross-site` or `same-site` request is refused with `403 forbidden` even with a valid administrator session, while `same-origin` and `none` are let through to the guard.
 
 Live check through the gateway, without a session:
 
@@ -84,6 +84,7 @@ Live check through the gateway, without a session:
 | library `DELETE /media/{id}` | 403 | 401 |
 | acquisition `POST /downloads` | 403 | 401 |
 | acquisition `POST /downloads/{id}/cancel` | 403 | 401 |
+| acquisition `DELETE /downloads/{id}` | 403 | 401 |
 
 ## Secrets (R-11)
 

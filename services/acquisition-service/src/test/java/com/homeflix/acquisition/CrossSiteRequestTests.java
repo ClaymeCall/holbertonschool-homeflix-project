@@ -74,7 +74,7 @@ class CrossSiteRequestTests {
 	@Test
 	void theScanFindsTheStateChangingEndpoints() {
 		assertThat(stateChangingEndpoints()).containsExactlyInAnyOrder("POST /downloads",
-				"POST /downloads/{downloadId}/cancel");
+				"POST /downloads/{downloadId}/cancel", "DELETE /downloads/{downloadId}");
 	}
 
 	@Test

@@ -54,7 +54,8 @@ class EndpointPermissionTests {
 			"GET /downloads",
 			"POST /downloads",
 			"GET /downloads/{downloadId}",
-			"POST /downloads/{downloadId}/cancel");
+			"POST /downloads/{downloadId}/cancel",
+			"DELETE /downloads/{downloadId}");
 
 	private static final Map<String, String> BODIES = Map.of(
 			"POST /downloads", "{\"entryId\":\"" + UUID.randomUUID() + "\"}");
