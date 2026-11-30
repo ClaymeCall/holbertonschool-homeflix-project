@@ -128,4 +128,4 @@ While you have not done this:
 - Do not start HomeFlix on a computer that other people can reach, such as a network you do not trust.
 - HomeFlix is meant to run on your home network. Do not publish its port to the Internet. Remote access from the Internet is not part of this version (see [out of scope](../product/out-of-scope.md)).
 
-Then, in **Administration**, **Accounts**, create an account for each person in the household. You choose the password, then give it to that person. The last administrator can never be disabled, deleted or demoted, so there is always one.
+Then, in **Administration**, **Accounts**, create an account for each person in the household. You choose the password, then give it to that person. The last administrator can never be disabled, deleted or demoted, so there is always one. If you disable an account, that person cannot sign in again at once, but a session already open keeps working for up to 15 minutes, and an administrator who is demoted or disabled keeps administrator rights in the library and downloads for the same time ([ADR-0026](../adr/0026-stateless-token-window-for-disabled-accounts.md)).

@@ -57,7 +57,7 @@ The brief also requires a **real** peer-to-peer transfer in the demo. A simulati
 | ACC-07 | Other services verify identity and permissions through a documented mechanism, without reading the identity service's tables. | Brief: Technologies; T1 s7 | V |
 | ACC-08 | Forms for sign-in and account management validate input and show loading, error and expired-session states. | T1 s8 | V |
 | ACC-09 | Administrators can create, disable and manage accounts and roles. | Brief: Setup; T1 s5 | M |
-| ACC-10 | A disabled account cannot sign in or use protected resources. | T1 s9 | M |
+| ACC-10 | A disabled account cannot sign in or renew its session, at once. It loses access to every protected resource when its current token expires, within 15 minutes (the brief asks for a justified token strategy, T1 s3; accepted in R-10 and ADR-0026). | T1 s3, s9 | M |
 
 ## Viewing profiles
 

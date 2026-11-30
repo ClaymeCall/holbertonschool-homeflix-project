@@ -16,3 +16,6 @@ data/
 devenv.local.nix
 devenv.local.yaml
 .direnv/
+
+# Claude Code worktrees
+.claude/worktrees/
