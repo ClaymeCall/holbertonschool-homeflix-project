@@ -2,7 +2,7 @@
 
 This page explains what HomeFlix stores, what to back up, how to back it up and how to restore it (OPS-09). It follows [ADR-0004](../adr/0004-docker-compose-deployment.md) (named volumes) and [ADR-0006](../adr/0006-postgresql-database-per-service.md) (one database per service), and answers the risks R-27 (data loss), R-28 (a restore that does not work), R-29 (backups that expose secrets) and R-30 (database users created only once) in the [risk register](../risks.md).
 
-> **Status: not yet tested end to end.** Every command on this page was written from `compose.yaml`, `db/init/01-create-databases.sh` and `.env.example`. **They have not yet been run on a real installation.** Until the checklist in [Restore test still to perform](#restore-test-still-to-perform) is done and ticked, treat them as a starting point, and test a restore on a copy before you rely on it (R-28). The points most likely to need a change are the `pg_restore` options (`--clean`, `--role`, `--exit-on-error`), the password-free access inside the container, and the volume copy with `tar`.
+> **Status: tested once, on a small installation (2026-11-30, commit `be57f04`).** The backup and restore commands of this page ran unchanged and the data came back (details in [Restore test](#restore-test)). The test was small: one administrator, one user with one profile, one 3 MB placeholder `.mp4` file, no torrent, no browser. It also ran next to another HomeFlix, in a separate Compose project. A restore on your own data, on another machine, or with a real torrent in the client has not been tried: test a restore on a copy before you rely on it (R-28).
 
 ## What holds state
 
@@ -39,7 +39,7 @@ mkdir -p backup && chmod 700 backup
 
 ### The three databases
 
-One dump per database. The administrator of the PostgreSQL server (`POSTGRES_USER`, `homeflix_admin` by default) is a PostgreSQL superuser (it is the user the server is created with), so it can dump all three databases (`db/init/01-create-databases.sh` revokes access for `PUBLIC` only, not for a superuser). Its name is available inside the container as `$POSTGRES_USER`. The commands type no password because the official PostgreSQL image accepts local connections inside the container without one (not tested here, see the status note). `-Fc` writes PostgreSQL's compressed custom format, which `pg_restore` reads.
+One dump per database. The administrator of the PostgreSQL server (`POSTGRES_USER`, `homeflix_admin` by default) is a PostgreSQL superuser (it is the user the server is created with), so it can dump all three databases (`db/init/01-create-databases.sh` revokes access for `PUBLIC` only, not for a superuser). Its name is available inside the container as `$POSTGRES_USER`. The commands type no password because the official PostgreSQL image accepts local connections inside the container without one (checked in the [restore test](#restore-test)). `-Fc` writes PostgreSQL's compressed custom format, which `pg_restore` reads.
 
 ```bash
 for db in homeflix_identity homeflix_library homeflix_acquisition; do
@@ -156,20 +156,27 @@ A session is a signed token that lives 15 minutes and is not stored in the datab
 5. In **Administration**, **Library**, the titles are listed. Titles whose file is not in the restored media folder show as unavailable: restore the videos and scan again, and the title returns with its favourites and progress.
 6. Play a film, seek, and check that progress is saved.
 
-## Restore test still to perform
+## Restore test
 
-R-28 asks for one full restore before delivery, included in the acceptance run (TST-06). It has not been done. When it is, record the date, the commit and the result here.
+R-28 asks for one full restore before delivery, included in the acceptance run (TST-06). One was run on **2026-11-30** at commit `be57f04` (Linux, Docker 29.9.2, Compose 5.6.0), in a throwaway Compose project (`COMPOSE_PROJECT_NAME=hftest`, other ports, its own `.env`, keys and folders), so that nothing of a running HomeFlix was touched. The images were the ones already built, tagged for that project, so the final start used `docker compose up -d --no-build` instead of `--build`.
 
-- [ ] Start a fresh HomeFlix, create the administrator and at least two accounts with profiles, scan a video, add a favourite and watch part of a film.
-- [ ] Run every backup command of this page. Check that the files exist and are not empty.
-- [ ] Run `docker compose down -v` (the data is deleted on purpose).
-- [ ] Follow [Restore](#restore) from step 1 on a clean checkout, and note every command that fails or needed a change.
-- [ ] Check that the restored tables belong to the service user (the `Owner` column of `\dt` shows `homeflix_identity`, `homeflix_library` and `homeflix_acquisition`) and that `pg_restore` ended without error.
-- [ ] Walk through [How to verify a restore](#how-to-verify-a-restore): the welcome page does not reappear, and accounts, profiles, favourites and progress are back.
-- [ ] Repeat once over an existing installation (restore on top of data, without `down -v`).
-- [ ] Restore with a **new** key pair and check that users are signed out and can sign in again.
-- [ ] Restore the optional torrent client volume and check that the torrent client starts and the acquisition service still connects.
-- [ ] Correct this page for every difference found, then remove the "not yet tested" note at the top.
+**Result: every command on this page worked as written, with no change.**
+
+- `pg_dump` ran with no password inside the container and wrote three non-empty dumps.
+- After `docker compose down -v`, `pg_restore` with `--clean --if-exists --no-owner --role=… --exit-on-error` ended with exit code 0 on the three empty databases, and again on top of existing data (after deleting a favourite, the restore brought it back).
+- The restored tables belong to the service users: `homeflix_identity` (3 tables), `homeflix_library` (8) and `homeflix_acquisition` (3).
+- The welcome page did not reappear (`setupRequired: false`), the administrator and the user signed in, the profile, the favourite and the saved progress (42 s of 600 s) were back, the title was listed, and the video streamed back **byte for byte** identical to the original (same SHA-256).
+- A session issued before the restore kept working (same key pair).
+- With a **new** key pair and the three services restarted, every old session was refused (401) and a new sign-in worked, with all data intact.
+- The torrent client volume was archived with `tar`, restored into a recreated volume, and the client came back healthy. The volume held `qBittorrent.conf`, `categories.json`, `watched_folders.json`, `rss/feeds.json`, a log, a GeoIP database and a lock file (8.2 MB).
+
+**What this test did not cover** (do these in the acceptance run, then update this page):
+
+- [ ] Two or more accounts with profiles, and a real film watched in the browser (play, seek, progress saved).
+- [ ] A restore on a clean checkout on another computer, and with `docker compose up --build` as written.
+- [ ] A torrent client that knows a torrent: whether restoring the volume brings the torrent back, and whether the acquisition service still connects and tracks it. The test volume contained no torrent.
+- [ ] A restore of a real, larger library, and the time it takes.
+- [ ] A NAS or network-share media folder ([environments and limits](environments-and-limits.md)).
 
 ## Related
 
