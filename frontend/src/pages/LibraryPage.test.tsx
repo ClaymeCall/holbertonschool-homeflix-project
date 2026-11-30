@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Root, ScanReport } from '../api/library'
@@ -160,5 +160,60 @@ describe('LibraryPage', () => {
     up = true
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { name: '/media/library/films' })).toBeInTheDocument()
+  })
+
+  it('removes a title from the catalogue only after confirmation, and says the file stays', async () => {
+    let titles = [heat, sintel]
+    const fetch = library({
+      'GET /api/library/media': () => jsonResponse(titles),
+      'DELETE /api/library/media/m2': () => {
+        titles = [sintel]
+        return emptyResponse()
+      },
+    })
+    renderApp('/admin/library')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Heat from the catalogue' }))
+    const dialog = screen.getByRole('dialog', { name: 'Remove this title?' })
+    expect(dialog).toHaveTextContent('The video file is not deleted from the disk')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep the title' }))
+    expect(callsTo(fetch, 'DELETE /api/library/media/m2')).toHaveLength(0)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Heat from the catalogue' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the title' }))
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent('Heat was removed from the catalogue. Its video file was not deleted.')
+    expect(notice).toHaveFocus()
+    expect(callsTo(fetch, 'DELETE /api/library/media/m2')).toHaveLength(1)
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Edit Heat' })).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Remove Sintel from the catalogue' })).toBeInTheDocument()
+  })
+
+  it('keeps the dialog open with the server message when the removal fails', async () => {
+    library({
+      'DELETE /api/library/media/m2': () =>
+        jsonResponse({ error: 'service_unavailable', message: 'This part of HomeFlix is temporarily unavailable.' }, 503),
+    })
+    renderApp('/admin/library')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Heat from the catalogue' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the title' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Remove this title?' })
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('This part of HomeFlix is temporarily unavailable.')
+    expect(within(dialog).getByRole('button', { name: 'Remove the title' })).toBeEnabled()
+  })
+
+  it('closes the title dialog with Escape without removing anything', async () => {
+    const fetch = library()
+    renderApp('/admin/library')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Heat from the catalogue' }))
+    await userEvent.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(callsTo(fetch, 'DELETE /api/library/media/m2')).toHaveLength(0)
   })
 })

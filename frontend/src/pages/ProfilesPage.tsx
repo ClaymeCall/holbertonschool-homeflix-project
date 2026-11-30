@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { describeError, isNotFound } from '../api/errors'
-import { createProfile, listProfiles, type Profile } from '../api/identity'
+import { createProfile, deleteProfile, listProfiles, renameProfile, type Profile } from '../api/identity'
 import { useAuth } from '../auth/AuthContext'
 import { redirectTarget } from '../auth/redirect'
 import { AuthLayout } from '../components/AuthLayout'
 import { Button } from '../components/Button'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { DeleteOwnAccountDialog } from '../components/DeleteOwnAccountDialog'
 import formStyles from '../components/Form.module.css'
 import { ErrorState, LoadingState } from '../components/StatusMessage'
 import { TextField } from '../components/TextField'
@@ -31,6 +33,10 @@ export function ProfilesPage() {
   const profiles = useAsync(listProfiles)
   const [choosing, setChoosing] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [deleting, setDeleting] = useState<Profile | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deletingAccount, setDeletingAccount] = useState(false)
   const noticeRef = useRef<HTMLParagraphElement>(null)
 
   const activeId = session.status === 'signedIn' ? session.account.profileId : null
@@ -39,6 +45,36 @@ export function ProfilesPage() {
   useEffect(() => {
     if (notice) noticeRef.current?.focus()
   }, [notice])
+
+  async function confirmDelete() {
+    if (!deleting) return
+    const profile = deleting
+    setDeleteBusy(true)
+    setDeleteError(null)
+    try {
+      await deleteProfile(profile.id)
+      setNotice({
+        kind: 'success',
+        text:
+          profile.id === activeId
+            ? `The profile ${profile.name} was deleted. Choose another profile to keep watching.`
+            : `The profile ${profile.name} was deleted.`,
+      })
+      setDeleting(null)
+      profiles.reload()
+    } catch (error) {
+      if (isNotFound(error)) {
+        // Deleted meanwhile, for example from another tab.
+        setNotice({ kind: 'success', text: `The profile ${profile.name} was already deleted.` })
+        setDeleting(null)
+        profiles.reload()
+      } else {
+        setDeleteError(describeError(error))
+      }
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
 
   async function choose(profile: Profile) {
     setChoosing(profile.id)
@@ -85,7 +121,7 @@ export function ProfilesPage() {
           ) : (
             <ul className={styles.list} aria-label="Profiles">
               {profiles.state.data.map((profile) => (
-                <li key={profile.id}>
+                <li key={profile.id} className={styles.item}>
                   <button
                     type="button"
                     className={styles.profile}
@@ -99,6 +135,22 @@ export function ProfilesPage() {
                     <span className={styles.name}>{profile.name}</span>
                     {profile.id === activeId && <span className={styles.current}>Current</span>}
                   </button>
+                  <ManageProfile
+                    profile={profile}
+                    disabled={choosing !== null}
+                    onRenamed={(renamed) => {
+                      setNotice({ kind: 'success', text: `The profile ${profile.name} is now named ${renamed.name}.` })
+                      profiles.reload()
+                    }}
+                    onDelete={() => {
+                      setDeleteError(null)
+                      setDeleting(profile)
+                    }}
+                    onGone={() => {
+                      setNotice({ kind: 'error', text: `The profile ${profile.name} no longer exists.` })
+                      profiles.reload()
+                    }}
+                  />
                 </li>
               ))}
             </ul>
@@ -120,7 +172,141 @@ export function ProfilesPage() {
       <Button variant="secondary" className={styles.signOut} onClick={() => signOut().catch(() => undefined)}>
         Sign out
       </Button>
+
+      <section className={styles.danger} aria-labelledby="delete-account-heading">
+        <h2 id="delete-account-heading" className={styles.dangerHeading}>
+          Delete your account
+        </h2>
+        <p className={styles.hint}>Removes your account with its profiles, favourites and progress.</p>
+        <Button variant="secondary" className={styles.signOut} onClick={() => setDeletingAccount(true)}>
+          Delete my account
+        </Button>
+      </section>
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this profile?"
+          cancelLabel="Keep the profile"
+          confirmLabel="Delete the profile"
+          busyLabel="Deleting…"
+          busy={deleteBusy}
+          error={deleteError}
+          onConfirm={confirmDelete}
+          onClose={() => setDeleting(null)}
+        >
+          <p>The profile {deleting.name} is deleted, with its favourites and viewing progress.</p>
+          <p>The videos of the library are not touched.</p>
+        </ConfirmDialog>
+      )}
+      {deletingAccount && <DeleteOwnAccountDialog onClose={() => setDeletingAccount(false)} />}
     </AuthLayout>
+  )
+}
+
+/** Rename and delete buttons of a profile; renaming opens an inline form in their place. */
+function ManageProfile({
+  profile,
+  disabled,
+  onRenamed,
+  onDelete,
+  onGone,
+}: {
+  profile: Profile
+  disabled: boolean
+  onRenamed: (profile: Profile) => void
+  onDelete: () => void
+  onGone: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(profile.name)
+  const [error, setError] = useState<string | undefined>()
+  const [submitting, setSubmitting] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const renameRef = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+
+  useEffect(() => {
+    if (editing) inputRef.current?.focus()
+    else if (restoreFocus.current) {
+      restoreFocus.current = false
+      renameRef.current?.focus()
+    }
+  }, [editing])
+
+  function open() {
+    setName(profile.name)
+    setError(undefined)
+    setEditing(true)
+  }
+
+  function cancel() {
+    restoreFocus.current = true
+    setEditing(false)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed) {
+      setError('Enter a name for the profile.')
+      return inputRef.current?.focus()
+    }
+    setError(undefined)
+    setSubmitting(true)
+    try {
+      const renamed = await renameProfile(profile.id, trimmed)
+      setEditing(false)
+      onRenamed(renamed)
+    } catch (failure) {
+      if (isNotFound(failure)) {
+        setEditing(false)
+        onGone()
+      } else {
+        // A refused name: the server's message, on the field (ADR-0021).
+        setError((failure instanceof ApiError && failure.fields.name) || describeError(failure))
+        inputRef.current?.focus()
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (editing) {
+    return (
+      <form className={styles.rename} onSubmit={handleSubmit} noValidate aria-busy={submitting}>
+        <TextField
+          ref={inputRef}
+          label={`New name of ${profile.name}`}
+          hint={`Up to ${MAX_NAME_LENGTH} characters, different from the other profiles of this account.`}
+          name="profileName"
+          autoComplete="off"
+          maxLength={MAX_NAME_LENGTH}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          error={error}
+          required
+        />
+        <div className={styles.manage}>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Saving…' : 'Save the name'}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={submitting}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    )
+  }
+
+  return (
+    <div className={styles.manage}>
+      <Button ref={renameRef} variant="secondary" onClick={open} disabled={disabled} aria-label={`Rename ${profile.name}`}>
+        Rename
+      </Button>
+      <Button variant="secondary" onClick={onDelete} disabled={disabled} aria-label={`Delete ${profile.name}`}>
+        Delete
+      </Button>
+    </div>
   )
 }
 

@@ -108,6 +108,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession({ status: 'signedOut', reason: 'signedOut' })
         }
       },
+      deleteOwnAccount: async () => {
+        await identity.deleteOwnAccount()
+        // The server cleared the cookie. The sign-in screen follows, since another account exists.
+        setSession({ status: 'signedOut', reason: 'accountDeleted' })
+      },
       completeSetup: async (credentials) => {
         await identity.createFirstAdministrator(credentials)
         setSession({ status: 'signedOut', reason: 'setupDone' })
