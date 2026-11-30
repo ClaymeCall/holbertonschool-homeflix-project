@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
-import { describeError } from '../api/errors'
+import { describeError, isNotFound } from '../api/errors'
 import {
   changeAccountRole,
   createAccount,
+  deleteAccount,
   disableAccount,
   enableAccount,
   listAccounts,
@@ -12,6 +13,8 @@ import {
 import { useAuth } from '../auth/AuthContext'
 import { PASSWORD_MIN_LENGTH, validateSetup, type FieldErrors } from '../auth/validation'
 import { Button } from '../components/Button'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { DeleteOwnAccountDialog } from '../components/DeleteOwnAccountDialog'
 import formStyles from '../components/Form.module.css'
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessage'
 import { TextField } from '../components/TextField'
@@ -32,6 +35,9 @@ export function AccountsPage() {
   const accounts = useAsync(listAccounts)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [deleting, setDeleting] = useState<ManagedAccount | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deletingOwn, setDeletingOwn] = useState(false)
   const noticeRef = useRef<HTMLParagraphElement>(null)
 
   // An action disables its button and reloads the list, which loses the focus: it goes to the outcome.
@@ -50,6 +56,30 @@ export function AccountsPage() {
     } finally {
       setBusyId(null)
       accounts.reload()
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return
+    const account = deleting
+    setBusyId(account.id)
+    setDeleteError(null)
+    try {
+      await deleteAccount(account.id)
+      setNotice({ kind: 'success', text: `The account ${account.email} was deleted.` })
+      setDeleting(null)
+      accounts.reload()
+    } catch (error) {
+      if (isNotFound(error)) {
+        // Deleted meanwhile, for example by another administrator: the list is read again without it.
+        setNotice({ kind: 'success', text: `The account ${account.email} was already deleted.` })
+        setDeleting(null)
+        accounts.reload()
+      } else {
+        setDeleteError(describeError(error))
+      }
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -103,6 +133,11 @@ export function AccountsPage() {
                       `${account.email} is now ${account.admin ? 'a user' : 'an administrator'}.`,
                     )
                   }
+                  onDelete={() => {
+                    setDeleteError(null)
+                    if (account.id === ownId) setDeletingOwn(true)
+                    else setDeleting(account)
+                  }}
                   onAccess={() =>
                     account.disabled
                       ? apply(account, () => enableAccount(account.id), `${account.email} can sign in again.`)
@@ -113,6 +148,26 @@ export function AccountsPage() {
             </ul>
           ))}
       </section>
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this account?"
+          cancelLabel="Keep the account"
+          confirmLabel="Delete the account"
+          busyLabel="Deleting…"
+          busy={busyId !== null}
+          error={deleteError}
+          onConfirm={confirmDelete}
+          onClose={() => setDeleting(null)}
+        >
+          <p>
+            The account {deleting.email} is deleted for good, with its profiles and their favourites and viewing
+            progress.
+          </p>
+          <p>The videos of the library are not touched.</p>
+        </ConfirmDialog>
+      )}
+      {deletingOwn && <DeleteOwnAccountDialog onClose={() => setDeletingOwn(false)} />}
 
       <NewAccountForm
         onCreated={(account) => {
@@ -133,12 +188,14 @@ function AccountItem({
   busy,
   onRole,
   onAccess,
+  onDelete,
 }: {
   account: ManagedAccount
   own: boolean
   busy: boolean
   onRole: () => void
   onAccess: () => void
+  onDelete: () => void
 }) {
   const created = formatDateTime(account.createdAt)
   return (
@@ -157,7 +214,14 @@ function AccountItem({
       </div>
       {created && <p className={styles.dates}>Created {created}</p>}
       {own ? (
-        <p className={styles.hint}>This is your account. Another administrator can change its role or disable it.</p>
+        <>
+          <p className={styles.hint}>This is your account. Another administrator can change its role or disable it.</p>
+          <div className={styles.actions}>
+            <Button variant="secondary" onClick={onDelete} disabled={busy}>
+              Delete my account
+            </Button>
+          </div>
+        </>
       ) : (
         <div className={styles.actions}>
           <Button variant="secondary" onClick={onRole} disabled={busy} aria-label={roleLabel(account)}>
@@ -170,6 +234,9 @@ function AccountItem({
             aria-label={`${account.disabled ? 'Enable' : 'Disable'} ${account.email}`}
           >
             {account.disabled ? 'Enable' : 'Disable'}
+          </Button>
+          <Button variant="secondary" onClick={onDelete} disabled={busy} aria-label={`Delete ${account.email}`}>
+            Delete
           </Button>
         </div>
       )}
