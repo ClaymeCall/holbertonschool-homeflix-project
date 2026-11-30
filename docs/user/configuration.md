@@ -38,7 +38,7 @@ Create the pair once, with the commands in `.env.example` and the [README](../..
 | `IDENTITY_TO_LIBRARY_TOKEN` | Yes | none | The secret the identity service sends to the library, for example to delete a profile's favourites and progress. Use the same recipe as below: 32 characters. |
 | `ACQUISITION_TO_LIBRARY_TOKEN` | Yes | none | The secret the acquisition service sends to the library to hand over a completed download. At least 32 characters. |
 
-Each service has its own secret and can only use its own calls. The two values must differ (ADR-0022). Compose gives the same value to both sides, so you only set each once. Generate each with `tr -dc a-f0-9 < /dev/urandom | head -c 32; echo`. These calls are never reachable from a browser.
+Each service has its own secret and can only use its own calls. The two values must differ (ADR-0022). Compose gives the same value to both sides, so you only set each once. Generate each with `tr -dc a-f0-9 < /dev/urandom | head -c 32; echo`. A token under 32 characters in `.env` now stops the library and identity services from starting. These calls are never reachable from a browser.
 
 ### Media and downloads
 
@@ -128,4 +128,4 @@ While you have not done this:
 - Do not start HomeFlix on a computer that other people can reach, such as a network you do not trust.
 - HomeFlix is meant to run on your home network. Do not publish its port to the Internet. Remote access from the Internet is not part of this version (see [out of scope](../product/out-of-scope.md)).
 
-Then, in **Administration**, **Accounts**, create an account for each person in the household. You choose the password, then give it to that person. The last administrator can never be disabled, deleted or demoted, so there is always one.
+Then, in **Administration**, **Accounts**, create an account for each person in the household. You choose the password, then give it to that person. The last administrator can never be disabled, deleted or demoted, so there is always one. If you disable an account, that person cannot sign in again at once, but a session already open keeps working for up to 15 minutes, and an administrator who is demoted or disabled keeps administrator rights in the library and downloads for the same time ([ADR-0026](../adr/0026-stateless-token-window-for-disabled-accounts.md)).

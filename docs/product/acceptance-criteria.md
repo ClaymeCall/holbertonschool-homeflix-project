@@ -100,7 +100,7 @@ Requirements: ACC-06, SEC-02, PLY-04, ACQ-05, ACC-10.
 | AS-07.3 | The same user, using the interface. | The user types an administrator address in the browser. | The interface does not show the administration area. |
 | AS-07.4 | No session, or a user without permission. | A video stream URL is requested. | The server refuses it, and the video bytes are not returned. |
 | AS-07.5 | A request for `../` or an absolute path outside the authorized roots. | The request reaches the library service. | It is refused and no file outside the roots is read. |
-| AS-07.6 | A disabled account. | The user tries to sign in, or reuses a session issued before it was disabled. | Sign-in is refused, and protected resources are refused. |
+| AS-07.6 | A disabled account. | The user tries to sign in or renew the session, then reuses a session issued before it was disabled. | Sign-in and renewal are refused at once. The old session is refused by every service once its token has expired, within 15 minutes (R-10). |
 | AS-07.7 | An expired or tampered token. | A protected endpoint is called. | The server answers 401. |
 
 ## AS-08: Restart the containers

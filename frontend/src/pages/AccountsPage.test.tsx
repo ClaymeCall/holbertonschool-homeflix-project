@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { ManagedAccount } from '../api/identity'
-import { callsTo, jsonResponse, mockApi, signedInRoutes, testAccount, type Route } from '../test/http'
+import { callsTo, emptyResponse, jsonResponse, mockApi, signedInRoutes, testAccount, type Route } from '../test/http'
 import { renderApp } from '../test/render'
 
 const me: ManagedAccount = { ...testAccount, disabled: false, createdAt: '2026-11-01T09:00:00Z' }
@@ -39,7 +39,8 @@ describe('AccountsPage', () => {
     const own = await accountItem('camille@home.example')
     expect(within(own).getByText('(you)')).toBeInTheDocument()
     expect(within(own).getByText('Administrator')).toBeInTheDocument()
-    expect(within(own).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(own).getAllByRole('button')).toHaveLength(1)
+    expect(within(own).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
 
     const other = await accountItem('sam@home.example')
     expect(within(other).getByText('User')).toBeInTheDocument()
@@ -189,5 +190,90 @@ describe('AccountsPage', () => {
     up = true
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await accountItem('sam@home.example')).toBeInTheDocument()
+  })
+
+  it('deletes another account only after confirmation, then shows the list again', async () => {
+    let accounts = [me, sam]
+    const fetch = identity({
+      'GET /api/identity/accounts': () => jsonResponse(accounts),
+      'DELETE /api/identity/accounts/a2': () => {
+        accounts = [me]
+        return emptyResponse()
+      },
+    })
+    renderApp('/admin/accounts')
+
+    await userEvent.click(within(await accountItem('sam@home.example')).getByRole('button', { name: 'Delete sam@home.example' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete this account?' })
+    expect(dialog).toHaveTextContent('The videos of the library are not touched.')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep the account' }))
+    expect(callsTo(fetch, 'DELETE /api/identity/accounts/a2')).toHaveLength(0)
+
+    await userEvent.click(within(await accountItem('sam@home.example')).getByRole('button', { name: 'Delete sam@home.example' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete the account' }))
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent('The account sam@home.example was deleted.')
+    expect(notice).toHaveFocus()
+    expect(callsTo(fetch, 'DELETE /api/identity/accounts/a2')).toHaveLength(1)
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /sam@home.example/ })).not.toBeInTheDocument())
+  })
+
+  it('shows the last-administrator refusal in the dialog and keeps the account', async () => {
+    identity(
+      {
+        'DELETE /api/identity/accounts/a2': () =>
+          jsonResponse({ error: 'last_administrator', message: 'HomeFlix needs at least one enabled administrator.' }, 409),
+      },
+      [me, { ...sam, admin: true, disabled: true }],
+    )
+    renderApp('/admin/accounts')
+
+    await userEvent.click(within(await accountItem('sam@home.example')).getByRole('button', { name: 'Delete sam@home.example' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete the account' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Delete this account?' })
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('HomeFlix needs at least one enabled administrator.')
+    expect(within(dialog).getByRole('button', { name: 'Delete the account' })).toBeEnabled()
+  })
+
+  it('deletes your own account, then returns to the sign-in screen', async () => {
+    let signedIn = true
+    const fetch = identity({
+      'GET /api/identity/auth/me': () =>
+        signedIn ? jsonResponse(testAccount) : jsonResponse({ error: 'unauthenticated', message: 'Sign in to continue.' }, 401),
+      'DELETE /api/identity/auth/me': () => {
+        signedIn = false
+        return emptyResponse()
+      },
+    })
+    renderApp('/admin/accounts')
+
+    await userEvent.click(within(await accountItem('camille@home.example')).getByRole('button', { name: 'Delete my account' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' })
+    expect(callsTo(fetch, 'DELETE /api/identity/auth/me')).toHaveLength(0)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete my account' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Your account was deleted')
+    expect(callsTo(fetch, 'DELETE /api/identity/auth/me')).toHaveLength(1)
+  })
+
+  it('tells the last administrator why their own account cannot be deleted', async () => {
+    identity({
+      'DELETE /api/identity/auth/me': () =>
+        jsonResponse({ error: 'last_administrator', message: 'HomeFlix needs at least one enabled administrator.' }, 409),
+    })
+    renderApp('/admin/accounts')
+
+    await userEvent.click(within(await accountItem('camille@home.example')).getByRole('button', { name: 'Delete my account' }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete my account' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('HomeFlix needs at least one enabled administrator. Make another account an administrator first.')
+    // Still signed in, and the dialog can be cancelled.
+    await userEvent.click(screen.getByRole('button', { name: 'Keep my account' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument()
   })
 })

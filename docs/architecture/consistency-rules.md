@@ -32,7 +32,7 @@ Only these calls exist. All are under `/internal`, are refused with 404 by the g
 | Library | Acquisition | `POST /internal/downloads/{entryId}/completed` with `{ "relativePath": "..." }` | Links the downloaded file to the entry and makes it `AVAILABLE`. `200` with the media id. |
 | Library | Acquisition | `POST /internal/downloads/{entryId}/failed` | Makes a `DOWNLOADING` entry `UNAVAILABLE`. `204`. |
 
-No endpoint of the identity or the acquisition service is called by another service. Every service checks user tokens itself with the public key ([identity design](identity-and-permissions.md)), so no service calls identity to validate a request. These endpoints are written into the OpenAPI contracts (`docs/api/`) in the pull request that implements each one (ADR-0010).
+No endpoint of the identity or the acquisition service is called by another service. Every service checks user tokens itself with the public key ([identity design](identity-and-permissions.md)), so no service calls identity to validate a request. These endpoints are written into the OpenAPI contracts (`docs/api/library.yaml`, tag `Internal`) (ADR-0010).
 
 ## Deleting a profile
 
@@ -154,7 +154,7 @@ If the library does not answer, the job stays marked as not yet notified, and ac
 
 A failure is told under the entry's lock, which a start also holds while it tells the library that the title downloads, whether it is the first call or a repeat at a status check. A failure of an earlier attempt is not told once the entry has a newer job, since the library then follows that job. So a late failure notice can never make the entry `UNAVAILABLE` while a new attempt downloads. A `404` means the library no longer has the entry (H8), so there is nothing left to tell.
 
-The job table needs one extra column for this, `library_synced_at` (null while a notification is pending). It is added to the data model with this document, and created by the acquisition migration (J3).
+The job table needs one extra column for this, `library_synced_at` (null while a notification is pending). It is in the [data model](data-model.md) and is created by the acquisition migration (`V4__create_download_job.sql`).
 
 ### Restart
 

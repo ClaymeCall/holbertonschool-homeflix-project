@@ -24,13 +24,13 @@ If a licence asks for attribution, keep the credit with the file.
 
 ## Sharing happens automatically
 
-While a file downloads, the peer-to-peer client also **sends pieces of it to other people**. After the download completes, it keeps sharing (seeding) for a **limited** time (ADR-0014; the exact limit is set in issue J4, #77). This is why the redistribution right must be checked, not only the right to download.
+While a file downloads, the peer-to-peer client also **sends pieces of it to other people**. After the download completes, it keeps sharing (seeding) for a **limited** time (ADR-0014; the limit is set by `QBITTORRENT_MAX_RATIO` and `QBITTORRENT_MAX_SEEDING_MINUTES`, ratio 1.0 or 60 minutes by default, enforced at every start: see [ADR-0023](adr/0023-qbittorrent-peer-port-and-enforced-settings.md) and [the torrent client](acquisition/torrent-client.md)). This is why the redistribution right must be checked, not only the right to download.
 
 ## What HomeFlix does to help
 
 - Only entries from a **verified acquisition catalogue** can be downloaded. Each entry records its source and its licence or other authorization.
 - There is **no field to enter a URL or a magnet link**, so HomeFlix cannot be pointed at an arbitrary source.
-- Only an **administrator** can start or cancel a download. The server enforces it, not only the interface.
+- Only an **administrator** can start, cancel or delete a download. The server enforces it, not only the interface.
 - A **rights reminder** is shown before every download, and the server refuses a start that does not confirm it (see below).
 
 ## What HomeFlix cannot do for you

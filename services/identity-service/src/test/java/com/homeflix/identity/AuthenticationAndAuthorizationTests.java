@@ -90,16 +90,15 @@ class AuthenticationAndAuthorizationTests {
 	private static final String PASSWORD = "correct-horse-battery";
 
 	/**
-	 * Endpoints marked {@code x-permission: anonymous} in docs/api/identity.yaml, plus the
-	 * service-to-service demo (issue #27). Every other endpoint must refuse anonymous requests.
+	 * Endpoints marked {@code x-permission: anonymous} in docs/api/identity.yaml. Every other
+	 * endpoint must refuse anonymous requests.
 	 * Adding an endpoint here is a security decision: check the contract and the permission matrix.
 	 */
 	private static final Set<String> ANONYMOUS_ENDPOINTS = Set.of(
 			"GET /setup/status",
 			"POST /setup/admin",
 			"POST /auth/sign-in",
-			"POST /auth/sign-out",
-			"GET /ping");
+			"POST /auth/sign-out");
 
 	/** Hashed once: BCrypt strength 12 is slow on purpose. */
 	private static String passwordHash;

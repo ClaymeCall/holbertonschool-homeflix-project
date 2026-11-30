@@ -157,6 +157,14 @@ export function updateMedia(id: string, update: MediaUpdate): Promise<MediaDetai
   return apiRequest<MediaDetails>(`${BASE}/media/${encodeURIComponent(id)}`, { method: 'PUT', body: update })
 }
 
+/**
+ * Removes a title from the catalogue (204), with its favourites and progress. The video file on disk is
+ * never deleted, and a later scan does not add the title back (LIB-12).
+ */
+export function removeMedia(id: string): Promise<void> {
+  return apiRequest<void>(`${BASE}/media/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
 // ---- The active profile's list and progress (I7, I8, I9; docs/api/library.yaml) ----
 
 /** Computed by the server: STARTED from 5 seconds to under 90 %, COMPLETED from 90 % (PLY-09). */

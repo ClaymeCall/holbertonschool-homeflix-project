@@ -18,18 +18,7 @@ management:
         enabled: true
       show-details: never
 
-# Where the identity service is reached on the Compose network (ADR-0008).
 homeflix:
-  identity:
-    base-url: ${IDENTITY_SERVICE_URL:http://identity-service:8081}
-
-  # Calls to other services: timeouts and retry policy (ADR-0020, R-24).
-  # Only GET is retried, once, after a connection failure, a timeout or a 502, 503 or 504.
-  http-client:
-    connect-timeout: 2s
-    read-timeout: 5s
-    retries: 1
-    retry-pause: 200ms
   # Secret the acquisition service sends in X-Service-Token to the /internal endpoints (ADR-0022).
   # The service refuses to start without it.
   internal:

@@ -217,7 +217,7 @@ body="$(curl -s -D "$WORK/h" -o - -H 'Range: bytes=0-99' "$URL")"
 expect "library down, ranged request: status 503" "$(status "$WORK/h")" "503"
 expect "library down, ranged request: plain JSON message" "$body" "$UNAVAILABLE"
 
-body="$(curl -s -D "$WORK/h" -o - "$BASE/api/identity/ping")"
+body="$(curl -s -D "$WORK/h" -o - "$BASE/api/identity/auth/me")"
 expect "identity not running: status 503" "$(status "$WORK/h")" "503"
 expect "identity not running: plain JSON message" "$body" "$UNAVAILABLE"
 

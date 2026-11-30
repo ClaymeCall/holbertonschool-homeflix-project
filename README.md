@@ -114,11 +114,11 @@ The first time, HomeFlix shows **Welcome to HomeFlix**. Enter an email address a
 4. Press **Scan the folders**. Your videos appear in the list of titles. Scanning again never adds a video twice.
 5. Go back to the home page, open your film and press play. You can seek anywhere, and HomeFlix resumes where you stopped the next time you open the title.
 
-To let other people use HomeFlix, create their accounts in **Administration**, then **Accounts**. Each person chooses a profile with its own favourites and viewing progress.
+To let other people use HomeFlix, create their accounts in **Administration**, then **Accounts**. Each person chooses a profile with its own favourites and viewing progress. To remove someone, an administrator can disable their account in the same place: they can no longer sign in at once, but a session already open stays usable for up to 15 minutes (until its current token expires). A demoted or disabled administrator keeps administrator rights in the library and downloads for the same time ([ADR-0026](docs/adr/0026-stateless-token-window-for-disabled-accounts.md)).
 
 ### Getting videos by peer-to-peer
 
-In **Administration**, then **Downloads**, you can download an authorized video from the verified catalogue. A rights reminder is shown first. Read the [copyright and peer-to-peer awareness note](docs/copyright-and-p2p.md) before your first download.
+In **Administration**, then **Downloads**, you can download an authorized video from the verified catalogue. A rights reminder is shown first. Read the [copyright and peer-to-peer awareness note](docs/copyright-and-p2p.md) before your first download. The verified catalogue comes first on that page, then the history of all downloads, ten per page, newest first. A queued or running download can be cancelled. A completed or failed one can be deleted from the history with **Delete**: only its line in the list is removed, and titles already in the library are not affected.
 
 Before the first download, add `/media/downloads` as a media folder too (step 7.3). If you skip this, the download finishes but the library refuses the file, and the download looks stuck. To accept incoming connections from other peers, forward `QBITTORRENT_PEER_PORT` (6881 by default) on your router to this computer. Forward only this port, never `GATEWAY_PORT`: HomeFlix uses plain HTTP and is not meant to be reachable from the Internet. Downloads usually work without it, but slowly or not at all if there are few peers.
 
@@ -189,14 +189,14 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Data model (entities per service) | [docs/architecture/data-model.md](docs/architecture/data-model.md) |
 | Error model and outage behavior | [docs/architecture/error-model.md](docs/architecture/error-model.md) |
 | Gateway checks (Range, blocked paths, 503) | [gateway/tests/README.md](gateway/tests/README.md) |
+| Presentation video: script, scenes and animations | [docs/video/](docs/video/script.md) |
 | User journeys | [docs/product/user-journeys.md](docs/product/user-journeys.md) |
 | Prioritized backlog | [docs/product/backlog.md](docs/product/backlog.md) |
 | Identity and permissions design | [docs/architecture/identity-and-permissions.md](docs/architecture/identity-and-permissions.md) |
 | Cross-service consistency rules | [docs/architecture/consistency-rules.md](docs/architecture/consistency-rules.md) |
-| Demo: one service calls another | [docs/architecture/service-to-service-demo.md](docs/architecture/service-to-service-demo.md) |
 | Copyright and peer-to-peer awareness | [docs/copyright-and-p2p.md](docs/copyright-and-p2p.md) |
 | Peer-to-peer test file: rights evidence | [docs/media/p2p-test-file.md](docs/media/p2p-test-file.md) |
-| Verified acquisition entries: Big Buck Bunny and Tears of Steel | [docs/media/acquisition-entries.md](docs/media/acquisition-entries.md) |
+| Verified acquisition entries: Big Buck Bunny, Tears of Steel and nine more Blender open movies | [docs/media/acquisition-entries.md](docs/media/acquisition-entries.md) |
 | Demonstration videos: list and rights evidence (I2) | [docs/media/demo-videos.md](docs/media/demo-videos.md) |
 | Real peer-to-peer transfer: recorded run (J10) | [docs/acquisition/p2p-run.md](docs/acquisition/p2p-run.md) |
 | Contributing (branches, commits, pull requests) | [CONTRIBUTING.md](CONTRIBUTING.md) |

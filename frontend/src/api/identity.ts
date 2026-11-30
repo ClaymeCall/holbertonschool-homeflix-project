@@ -86,6 +86,19 @@ export function createProfile(name: string): Promise<Profile> {
 }
 
 /**
+ * Renames a profile with the same rules as creation. Fails with 409 `profile_name_taken`, or 400
+ * `validation_failed` with the rejected `fields`.
+ */
+export function renameProfile(id: string, name: string): Promise<Profile> {
+  return apiRequest<Profile>(`${BASE}/profiles/${encodeURIComponent(id)}`, { method: 'PUT', body: { name } })
+}
+
+/** Deletes the profile with its favourites and progress (204). Fails with 503 when nothing was deleted. */
+export function deleteProfile(id: string): Promise<void> {
+  return apiRequest<void>(`${BASE}/profiles/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+/**
  * Makes the profile active: the server re-issues the session cookie with it, so the library
  * shows that profile's list and progress. Returns the account with its new `profileId`.
  */
@@ -133,4 +146,21 @@ export function disableAccount(id: string): Promise<ManagedAccount> {
 
 export function enableAccount(id: string): Promise<ManagedAccount> {
   return apiRequest<ManagedAccount>(`${BASE}/accounts/${encodeURIComponent(id)}/enable`, { method: 'POST' })
+}
+
+/**
+ * Deletes another account with its profiles, favourites and progress (204). Fails with 409
+ * `last_administrator` when no enabled administrator would be left, or 503 when the library does not answer
+ * (nothing is deleted then, and the request can be repeated).
+ */
+export function deleteAccount(id: string): Promise<void> {
+  return apiRequest<void>(`${BASE}/accounts/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+/**
+ * The signed-in account deletes itself and its data (204); the server clears the session cookie. Fails with
+ * 409 `last_administrator` for the last enabled administrator, or 503 when nothing was deleted.
+ */
+export function deleteOwnAccount(): Promise<void> {
+  return apiRequest<void>(`${BASE}/auth/me`, { method: 'DELETE' })
 }

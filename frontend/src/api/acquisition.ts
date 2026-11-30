@@ -34,6 +34,8 @@ export interface Download {
   errorCode: string | null
   /** Why a failed download failed, written by the server for the user (ADR-0021). */
   errorMessage: string | null
+  /** Whether it can be deleted from the history now: not while active, not before the library knows of a failure, and not when a failure keeps its file for a new start. */
+  deletable: boolean
   createdAt: string
   finishedAt: string | null
 }
@@ -64,4 +66,12 @@ export function cancelDownload(id: string): Promise<Download> {
 
 export function isActive(download: Download): boolean {
   return download.state === 'QUEUED' || download.state === 'DOWNLOADING'
+}
+
+/**
+ * Deletes a finished download (completed, or failed) from the history. Only the record goes: the title stays in
+ * the library. Fails with 409 `download_not_deletable` for an active download.
+ */
+export function deleteDownload(id: string): Promise<void> {
+  return apiRequest<void>(`${BASE}/downloads/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

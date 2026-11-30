@@ -7,7 +7,7 @@ info:
   description: |
     The verified acquisition catalogue: content the team has checked as downloadable and redistributable,
     each entry with its source, its licence and its expected size (ACQ-01, ACQ-02, R-19), and starting and
-    cancelling the download of an entry (ACQ-03). Download status tracking (J6) and the handoff of completed
+    cancelling the download of an entry (ACQ-03), and deleting a finished one from the history. Download status tracking (J6) and the handoff of completed
     files to the library (J7) are added to this file by the pull requests that build them.
 
     Paths are those of the service. Through the gateway they are served under `/api/acquisition`
@@ -68,6 +68,8 @@ paths:
           $ref: './common.yaml#/components/responses/Unauthenticated'
         '403':
           $ref: './common.yaml#/components/responses/Forbidden'
+        '503':
+          $ref: './common.yaml#/components/responses/ServiceUnavailable'
 
   /entries/{entryId}:
     parameters:
@@ -90,6 +92,8 @@ paths:
           $ref: './common.yaml#/components/responses/Forbidden'
         '404':
           $ref: './common.yaml#/components/responses/NotFound'
+        '503':
+          $ref: './common.yaml#/components/responses/ServiceUnavailable'
 
   /downloads:
     get:
@@ -98,7 +102,8 @@ paths:
       summary: List the downloads
       description: |
         Every download, newest first, with its state, progress and, for a failed one, the reason in plain
-        language (ACQ-03, ACQ-04). Not paged: downloads are started one by one by an administrator.
+        language (ACQ-03, ACQ-04). Not paged: downloads are started one by one by an administrator, and the
+        interface shows them ten at a time.
       x-permission: admin
       responses:
         '200':
@@ -113,6 +118,8 @@ paths:
           $ref: './common.yaml#/components/responses/Unauthenticated'
         '403':
           $ref: './common.yaml#/components/responses/Forbidden'
+        '503':
+          $ref: './common.yaml#/components/responses/ServiceUnavailable'
     post:
       tags: [Downloads]
       operationId: startDownload
@@ -193,6 +200,35 @@ paths:
           $ref: './common.yaml#/components/responses/NotFound'
         '503':
           $ref: './common.yaml#/components/responses/ServiceUnavailable'
+    delete:
+      tags: [Downloads]
+      operationId: deleteDownload
+      summary: Delete a finished download from the history
+      description: |
+        Removes the record of a download that is `COMPLETED`, or `FAILED` (including cancelled) once the library
+        has been told. Only the record goes: the title stays in the library, and a file or torrent left by a
+        failure is not touched. A download that is queued or downloading cannot be deleted (cancel it first),
+        nor a failure the library has not been told about yet,
+        nor a failure that keeps its file and torrent for a new start (`handoff_failed`, `file_unreadable`): the
+        torrent is found through the download, so deleting it would leave the torrent in the client for good
+        (`409 download_not_deletable`). `deletable` on each download says whether the delete is accepted.
+      x-permission: admin
+      responses:
+        '204':
+          description: The download is deleted.
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthenticated'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './common.yaml#/components/responses/NotFound'
+        '409':
+          description: The download is still active, the library has not been told about its failure yet, or the failure keeps its file for a new start.
+          content:
+            application/json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Error'
+              example: { error: download_not_deletable, message: This download cannot be deleted yet. Cancel it if it is still running, or try again in a moment. }
 
   /downloads/{downloadId}/cancel:
     parameters:
@@ -316,7 +352,7 @@ components:
       description: |
         One download of a catalogue entry (ACQ-04). The account that started it and the torrent's info hash
         are kept by the service and not returned.
-      required: [id, entryId, state, progressPercent, errorCode, errorMessage, createdAt, finishedAt]
+      required: [id, entryId, state, progressPercent, errorCode, errorMessage, deletable, createdAt, finishedAt]
       properties:
         id:
           $ref: './common.yaml#/components/schemas/Uuid'
@@ -347,6 +383,12 @@ components:
             holds a technical detail, which goes to the log only (SEC-04).
           type: ['string', 'null']
           examples: [This download was cancelled.]
+        deletable:
+          description: |
+            `true` when `DELETE /downloads/{downloadId}` is accepted now: the download is `COMPLETED`, or `FAILED` with
+            the library told, except `handoff_failed` and `file_unreadable`, which keep their file and torrent for a new
+            start. Otherwise `false`: the page offers no Delete.
+          type: boolean
         createdAt:
           type: string
           format: date-time
