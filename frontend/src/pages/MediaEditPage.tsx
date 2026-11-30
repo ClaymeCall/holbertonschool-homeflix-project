@@ -231,7 +231,7 @@ function MediaForm({ media }: { media: MediaDetails }) {
 
       {removing && (
         <RemoveTitleDialog
-          media={media}
+          media={saved}
           onClose={() => setRemoving(false)}
           onRemoved={() => navigate('/admin/library', { state: { removedTitle: saved.title } })}
         />

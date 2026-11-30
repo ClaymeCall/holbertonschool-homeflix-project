@@ -20,6 +20,11 @@ export interface AuthContextValue {
   completeSetup: (credentials: Credentials) => Promise<void>
   /** Makes this profile the active one for the rest of the session. */
   selectProfile: (profileId: string) => Promise<void>
+  /**
+   * Renews the session now. The server drops a profile that was deleted, so the session then has no active
+   * profile. Fails with the request's error, except that a 401 also signs the user out.
+   */
+  refreshSession: () => Promise<void>
   /** Signs the user out with the expired-session message, for failures the API client cannot see. */
   expire: () => void
   retry: () => void

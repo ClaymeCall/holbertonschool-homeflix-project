@@ -27,7 +27,7 @@ type Notice = { kind: 'success' | 'error'; text: string }
  * the session with it, so the list and the progress shown afterwards are that profile's.
  */
 export function ProfilesPage() {
-  const { session, selectProfile, signOut } = useAuth()
+  const { session, selectProfile, signOut, refreshSession } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const profiles = useAsync(listProfiles)
@@ -62,6 +62,9 @@ export function ProfilesPage() {
       })
       setDeleting(null)
       profiles.reload()
+      // The session still carries the deleted profile: renew it now rather than at the next timer, so that
+      // nothing is played or favourited for a profile that no longer exists.
+      if (profile.id === activeId) await refreshSession().catch(() => undefined)
     } catch (error) {
       if (isNotFound(error)) {
         // Deleted meanwhile, for example from another tab.

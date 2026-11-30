@@ -160,4 +160,28 @@ describe('MediaEditPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('You are not allowed to do this.')
     expect(screen.getByRole('heading', { level: 1, name: 'heat.1995' })).toBeInTheDocument()
   })
+
+  it('names the saved title, not the loaded one, in the removal dialog and the notice', async () => {
+    library({
+      'PUT /api/library/media/m2': ({ init }) => jsonResponse({ ...heat, ...JSON.parse(String(init?.body)) }),
+      'DELETE /api/library/media/m2': () => emptyResponse(),
+      'GET /api/library/roots': () => jsonResponse([]),
+      'GET /api/library/media': () => jsonResponse([]),
+    })
+    renderApp('/admin/library/media/m2')
+
+    const title = await screen.findByLabelText('Title')
+    await userEvent.clear(title)
+    await userEvent.type(title, 'Heat')
+    await userEvent.click(screen.getByRole('button', { name: 'Save the changes' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Heat' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove this title' }))
+    const dialog = screen.getByRole('dialog', { name: 'Remove this title?' })
+    expect(dialog).toHaveTextContent('Heat is removed from the catalogue')
+    expect(dialog).not.toHaveTextContent('heat.1995')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove the title' }))
+
+    expect(await screen.findByText(/^Heat was removed from the catalogue\./)).toBeInTheDocument()
+  })
 })

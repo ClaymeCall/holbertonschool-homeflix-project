@@ -5,6 +5,13 @@ import type { Root, ScanReport } from '../api/library'
 import { callsTo, emptyResponse, jsonResponse, mockApi, signedInRoutes, testAccount, type Route } from '../test/http'
 import { media } from '../test/fixtures'
 import { renderApp } from '../test/render'
+import { render } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import App from '../App'
+
+function LocationState() {
+  return <div data-testid="location-state">{JSON.stringify(useLocation().state)}</div>
+}
 
 const films: Root = { id: 'r1', path: '/media/library/films', createdAt: '2026-11-10T09:00:00Z' }
 const sintel = media({ id: 'm1', title: 'Sintel' })
@@ -215,5 +222,20 @@ describe('LibraryPage', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(callsTo(fetch, 'DELETE /api/library/media/m2')).toHaveLength(0)
+  })
+
+  it('shows the notice of a removed title once, and clears it from the history entry', async () => {
+    library()
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/admin/library', state: { removedTitle: 'Heat' } }]}>
+        <App />
+        <LocationState />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Heat was removed from the catalogue. Its video file was not deleted.')).toBeInTheDocument()
+    // A reload would read the same entry again: it no longer carries the title.
+    await waitFor(() => expect(screen.getByTestId('location-state')).toHaveTextContent('null'))
+    expect(screen.getByText('Heat was removed from the catalogue. Its video file was not deleted.')).toBeInTheDocument()
   })
 })

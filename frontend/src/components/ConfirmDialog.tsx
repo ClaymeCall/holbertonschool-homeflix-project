@@ -36,10 +36,23 @@ export function ConfirmDialog({
       }}
       actions={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+          {/* aria-disabled rather than disabled while busy: a disabled button loses the keyboard focus, which
+              would not come back when the server refuses. Clicks are ignored instead. */}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (!busy) onClose()
+            }}
+            aria-disabled={busy}
+          >
             {cancelLabel}
           </Button>
-          <Button onClick={onConfirm} disabled={busy}>
+          <Button
+            onClick={() => {
+              if (!busy) onConfirm()
+            }}
+            aria-disabled={busy}
+          >
             {busy ? busyLabel : confirmLabel}
           </Button>
         </>

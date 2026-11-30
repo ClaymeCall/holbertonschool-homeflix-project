@@ -364,6 +364,78 @@ describe('ProfilesPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Choose another profile to keep watching.')
   })
 
+  it('renews the session right after deleting the active profile, which leaves no profile active', async () => {
+    let renewed = false
+    let profiles = [testProfile, sam]
+    const fetch = household(
+      {
+        'DELETE /api/identity/profiles/p1': () => {
+          profiles = [sam]
+          return emptyResponse()
+        },
+        // The server drops the deleted profile from the renewed token.
+        'POST /api/identity/auth/refresh': () => {
+          renewed = true
+          return jsonResponse(noProfile)
+        },
+        'GET /api/identity/profiles': () => jsonResponse(profiles),
+      },
+      testAccount,
+    )
+    renderApp('/profiles')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Camille' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete the profile' }))
+
+    await waitFor(() => expect(renewed).toBe(true))
+    expect(callsTo(fetch, 'POST /api/identity/auth/refresh')).toHaveLength(1)
+    expect(await screen.findByRole('status')).toHaveTextContent('Choose another profile')
+    // No viewing screen is reachable with the deleted profile: the picker stands in front of them.
+    expect(screen.getByRole('heading', { level: 1, name: 'Who is watching?' })).toBeInTheDocument()
+    expect(screen.queryByText('Current')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Switch profile' })).not.toBeInTheDocument()
+  })
+
+  it('does not renew the session when another profile is deleted', async () => {
+    const fetch = household({ 'DELETE /api/identity/profiles/p2': () => emptyResponse() }, testAccount)
+    renderApp('/profiles')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Sam' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete the profile' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('The profile Sam was deleted.')
+    expect(callsTo(fetch, 'POST /api/identity/auth/refresh')).toHaveLength(0)
+  })
+
+  it('keeps the focus on the confirm button while deleting and after a refusal', async () => {
+    let release: (() => void) | undefined
+    const fetch = household({
+      'DELETE /api/identity/profiles/p2': () =>
+        new Promise<Response>((resolve) => {
+          release = () =>
+            resolve(jsonResponse({ error: 'service_unavailable', message: 'This part of HomeFlix is temporarily unavailable.' }, 503))
+        }),
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Sam' }))
+    const confirm = screen.getByRole('button', { name: 'Delete the profile' })
+    confirm.focus()
+    await userEvent.keyboard('{Enter}')
+
+    const busy = await screen.findByRole('button', { name: 'Deleting…' })
+    expect(busy).toHaveFocus()
+    expect(busy).toHaveAttribute('aria-disabled', 'true')
+    // A click while busy does not send the request again.
+    await userEvent.click(busy)
+    expect(callsTo(fetch, 'DELETE /api/identity/profiles/p2')).toHaveLength(1)
+
+    release?.()
+    const dialog = screen.getByRole('dialog', { name: 'Delete this profile?' })
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Delete the profile' })).toHaveFocus()
+  })
+
   it('deletes the account from the profile screen, then shows the sign-in screen', async () => {
     let signedIn = true
     const fetch = household({

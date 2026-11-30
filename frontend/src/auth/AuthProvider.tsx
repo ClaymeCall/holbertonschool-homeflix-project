@@ -121,13 +121,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const account = await identity.selectProfile(profileId)
         setSession({ status: 'signedIn', account })
       },
+      refreshSession: async () => {
+        try {
+          renewed(await identity.renewSession())
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 401) expire()
+          throw error
+        }
+      },
       expire,
       retry: () => {
         setSession({ status: 'checking' })
         setAttempt((value) => value + 1)
       },
     }),
-    [session, expire],
+    [session, expire, renewed],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

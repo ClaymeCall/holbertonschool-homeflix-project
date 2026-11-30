@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { describeError } from '../api/errors'
 import {
@@ -41,12 +41,19 @@ export function LibraryPage() {
   const roots = useAsync(listRoots)
   const media = useAsync(listAllMedia)
   // Removing a title from its edit page comes back here with its name.
-  const { state } = useLocation() as { state: { removedTitle?: string } | null }
+  const location = useLocation()
+  const navigate = useNavigate()
+  const state = location.state as { removedTitle?: string } | null
   const [notice, setNotice] = useState<Notice | null>(() =>
     state?.removedTitle
       ? { kind: 'success', text: `${state.removedTitle} was removed from the catalogue. Its video file was not deleted.` }
       : null,
   )
+  // The notice is shown once: the history entry is rewritten without it, so a reload does not bring it back.
+  const hadRemovedTitle = Boolean(state?.removedTitle)
+  useEffect(() => {
+    if (hadRemovedTitle) navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [hadRemovedTitle, navigate, location.pathname, location.search])
   const [removing, setRemoving] = useState<Root | null>(null)
   const [removingTitle, setRemovingTitle] = useState<{ id: string; title: string } | null>(null)
   const [busy, setBusy] = useState(false)
