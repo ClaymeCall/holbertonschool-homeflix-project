@@ -83,6 +83,7 @@ The interface is English only ([ADR-0021](../adr/0021-english-only-interface.md)
 |---|---|---|---|
 | `download_in_progress` | 409 | A download of this title is already in progress. | Starting the download of an entry that already has one queued or downloading. |
 | `download_not_cancellable` | 409 | This download has already finished and cannot be cancelled. | Cancelling a download that has already completed or failed. |
+| `download_not_deletable` | 409 | This download cannot be deleted yet. Cancel it if it is still running, or try again in a moment. (After a failure that keeps its file: "This download cannot be deleted: its file is kept so that you can start it again.") | Deleting a download from the history while it is queued or downloading, or a failure the library has not been told about yet, or a failure that keeps its file or torrent (`handoff_failed`, `file_unreadable`). |
 
 A start refused by the library with `already_in_library` is answered to the administrator with the same code and message. Any other refusal from the library, or a library or torrent client that does not answer, gives `503 service_unavailable`.
 
