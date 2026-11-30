@@ -10,7 +10,8 @@ Vidéo de 2 à 6 minutes (livrable : lien YouTube public ou non listé), en deux
 |---|---|
 | [script.md](script.md) | Script minuté, voix off, image associée, captures à enregistrer |
 | [tasks.md](tasks.md) | Répartition des tâches, avec « Done when » prêts à copier dans des issues |
-| homeflix-partie1.mp4, homeflix-partie2.mp4 | Vidéo finale, en deux parties |
+| homeflix-video-complete-music.mp4 | Vidéo finale complète, avec musique |
+| homeflix-partie1.mp4, homeflix-partie2.mp4 | Les deux parties, sans musique |
 | [animations/](animations/) | Source des schémas et titres animés (HTML) et script de rendu en MP4 |
 | [capture/](capture/) | Captures C1 à C6 de la partie 1, scènes de la partie 2 (diagrammes Mermaid du dépôt, terminal) et montage des brouillons |
 

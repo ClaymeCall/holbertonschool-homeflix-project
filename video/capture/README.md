@@ -23,7 +23,7 @@ All of it is the real application. Nothing is simulated.
 
 The browser is 1536 × 864 at 125 %, so each frame is 1920 × 1080. A cursor is drawn in the page, because headless Chrome does not show one. The accounts are fictional (`admin@homeflix.test`, `famille@homeflix.test`, profiles Alex and Sam), so no personal data is on screen.
 
-The `setup` step runs off camera, as the administrator, through the API. It adds `/media/downloads` as a media folder, creates the member account and its two profiles, and clears Alex's My List and progress. It also gives each film its genres, length and a one-line factual description, so the home page has categories. No poster is set: the films show HomeFlix's placeholder poster ([demo-videos.md](../../media/demo-videos.md#posters)).
+The `setup` step runs off camera, as the administrator, through the API. It adds `/media/downloads` as a media folder, creates the member account and its two profiles, and clears Alex's My List and progress. It also gives each film its genres, length and a one-line factual description, so the home page has categories. No poster is set: the films show HomeFlix's placeholder poster ([demo-videos.md](../../docs/media/demo-videos.md#posters)).
 
 ## Demo stack
 
@@ -38,7 +38,7 @@ MEDIA_LIBRARY_PATH=./data/demo/library DOWNLOADS_PATH=./data/demo/downloads \
 docker compose -p homeflix-demo up -d --build
 ```
 
-C5 needs a peer seeding *Sintel* ([p2p-test-file.md](../../media/p2p-test-file.md#seeding-plan-risk-r-21)). If the demo stack does not find it through the tracker, set `DEMO_SEEDER` to that peer's `ip:port`, as seen from the containers. With Docker Desktop, the host is `192.168.65.254`. The script then adds the peer through the qBittorrent API, with the credentials read inside the container.
+C5 needs a peer seeding *Sintel* ([p2p-test-file.md](../../docs/media/p2p-test-file.md#seeding-plan-risk-r-21)). If the demo stack does not find it through the tracker, set `DEMO_SEEDER` to that peer's `ip:port`, as seen from the containers. With Docker Desktop, the host is `192.168.65.254`. The script then adds the peer through the qBittorrent API, with the credentials read inside the container.
 
 To remove the stack afterwards: `docker compose -p homeflix-demo down -v`. `data/demo/` is ignored by git.
 
@@ -57,7 +57,7 @@ Needs Python 3, `pip install playwright`, Google Chrome and ffmpeg.
 Choose new passwords for the demo accounts only, and do not reuse them anywhere else.
 
 ```bash
-cd docs/video/capture
+cd video/capture
 python3 record.py c1 setup c2 c3 c4 c5 c6
 ```
 
