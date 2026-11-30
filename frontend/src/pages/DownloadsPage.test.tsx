@@ -386,12 +386,19 @@ describe('DownloadsPage', () => {
     const region = await screen.findByRole('region', { name: 'All downloads' })
     expect(await within(region).findAllByRole('listitem')).toHaveLength(PAGE_SIZE)
     expect(within(region).getByText('Page 1 of 2')).toBeInTheDocument()
-    expect(within(region).getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(within(region).getByRole('button', { name: 'Previous' })).toHaveAttribute('aria-disabled', 'true')
 
-    await user.click(within(region).getByRole('button', { name: 'Next' }))
+    within(region).getByRole('button', { name: 'Next' }).focus()
+    await user.keyboard('{Enter}')
     expect(within(region).getAllByRole('listitem')).toHaveLength(3)
     expect(within(region).getByText('Page 2 of 2')).toBeInTheDocument()
-    expect(within(region).getByRole('button', { name: 'Next' })).toBeDisabled()
+    // aria-disabled, not disabled: the button keeps focus and pressing it again changes nothing.
+    const next = within(region).getByRole('button', { name: 'Next' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+    expect(next).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(next).toHaveFocus()
+    expect(within(region).getByText('Page 2 of 2')).toBeInTheDocument()
   })
 
   it('shows no pager when the history fits on one page', async () => {

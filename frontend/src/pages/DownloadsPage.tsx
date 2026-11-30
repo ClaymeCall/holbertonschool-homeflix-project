@@ -186,13 +186,21 @@ export function DownloadsPage() {
               </ul>
               {pageCount > 1 && (
                 <nav className={styles.pager} aria-label="Download pages">
-                  <Button variant="secondary" onClick={() => setPage(current - 1)} disabled={current === 0}>
+                  <Button
+                    variant="secondary"
+                    aria-disabled={current === 0}
+                    onClick={() => current > 0 && setPage(current - 1)}
+                  >
                     Previous
                   </Button>
                   <span className={styles.pageInfo}>
                     Page {current + 1} of {pageCount}
                   </span>
-                  <Button variant="secondary" onClick={() => setPage(current + 1)} disabled={current >= pageCount - 1}>
+                  <Button
+                    variant="secondary"
+                    aria-disabled={current >= pageCount - 1}
+                    onClick={() => current < pageCount - 1 && setPage(current + 1)}
+                  >
                     Next
                   </Button>
                 </nav>
