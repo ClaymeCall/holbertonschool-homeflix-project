@@ -131,8 +131,8 @@ Each service's `ApiExceptionHandlerTest` also checks that a database that is dow
 |---|---|---|---|
 | Common error body and handler | `web/ApiError`, `web/ApiExceptionHandler` | same | same |
 | Dependency failure and database outage to 503 | `web/ServiceUnavailableException` and the handler (also maps `DataAccessResourceFailureException`, `CannotCreateTransactionException` and `QueryTimeoutException`) | same | same |
-| Timeouts and GET retry for outgoing calls | `client/ServiceClientFactory`, `client/RetryingGetInterceptor` | added with its first outgoing call (handoff to the library, qBittorrent) | `client/LibraryClient`: 2 s and 5 s timeouts, no retry because its only call is a DELETE |
+| Timeouts and GET retry for outgoing calls | none: the library makes no outgoing call to another service | added with its first outgoing call (handoff to the library, qBittorrent) | `client/LibraryClient`: 2 s and 5 s timeouts, no retry because its only call is a DELETE |
 
-The timeouts and the retry are configuration under `homeflix.http-client` (`connect-timeout`, `read-timeout`, `retries`, `retry-pause`), with the values of the table above as defaults. The library handler also maps the media file errors (`file_not_found`, `file_not_readable`, `access_denied`).
+The library service makes no outgoing call to another service, so it has no client, timeout or retry configuration. In the services that do call another, the timeouts and the retry are configuration under `homeflix.http-client` (`connect-timeout`, `read-timeout`, `retries`, `retry-pause`), with the values of the table above as defaults. The library handler also maps the media file errors (`file_not_found`, `file_not_readable`, `access_denied`).
 
 A call to a service that is stopped can take a few seconds to fail, because the name of a stopped container does not resolve and each of the two attempts waits for that.

@@ -90,7 +90,7 @@ class AuthenticationAndAuthorizationTests {
 	private static final String PASSWORD = "correct-horse-battery";
 
 	/**
-	 * Endpoints marked {@code x-permission: anonymous} in docs/api/identity.yaml,. Every other
+	 * Endpoints marked {@code x-permission: anonymous} in docs/api/identity.yaml. Every other
 	 * endpoint must refuse anonymous requests.
 	 * Adding an endpoint here is a security decision: check the contract and the permission matrix.
 	 */
