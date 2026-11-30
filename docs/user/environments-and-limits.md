@@ -35,7 +35,7 @@ HomeFlix sets few resource limits. These are the ones in the repository:
 
 - The three Java services start with `-XX:MaxRAMPercentage=75` (their Dockerfiles): the Java heap is at most 75 % of the memory the container may use. `compose.yaml` sets no memory or CPU limit of its own, so a container may use what Docker gives it.
 - The first start builds the web interface and three Java services, which takes several minutes ([README](../../README.md#5-start-homeflix)).
-- The gateway does not buffer a video it relays and allows long reads (`proxy_read_timeout 1h`), so watching a film does not load the gateway in memory ([gateway checks](../../gateway/tests/README.md)).
+- The gateway is configured not to buffer the responses it relays (`proxy_buffering off`) and to allow long reads (`proxy_read_timeout 1h`), so that a film is passed on as it arrives instead of being held in memory. Its memory use while playing was not measured ([gateway checks](../../gateway/tests/README.md) cover Range answers, not load).
 - The torrent client stops seeding at `QBITTORRENT_MAX_RATIO` (1.0) or `QBITTORRENT_MAX_SEEDING_MINUTES` (60), whichever comes first, which limits the upload it uses.
 - Videos are sent as they are, with no transcoding, so playing needs little CPU on the server. The disk and network read speed matter more. This is how the design works, not a measurement.
 
@@ -63,7 +63,7 @@ HomeFlix does not speak any network protocol. It reads **a folder**, mounted int
 **HomeFlix on a computer or server, videos on a NAS**
 
 1. **Mount the share on the host first**, for example with NFS or SMB/CIFS in `/etc/fstab`, at a fixed path such as `/mnt/nas/videos`. The container sees `MEDIA_LIBRARY_PATH` as a bind mount of a folder of the host: it cannot mount a share by itself.
-2. Check that the folder is mounted and readable by your user before starting, for example `ls /mnt/nas/videos`. If the share is not mounted when Docker starts, the bind mount points to an empty folder and the titles appear as unavailable (see the [README](../../README.md#troubleshooting)). Mount the share before the containers start, and restart `library-service` after a remount.
+2. Check that the folder is mounted and readable by your user before starting, for example `ls /mnt/nas/videos`. If the share is not mounted when Docker starts, the bind mount points to an empty folder and the titles appear as unavailable (see the [README](../../README.md#troubleshooting)). Mount the share before the containers start. If you remount it while HomeFlix runs, restart `library-service` and check that the titles are available again (this was not tested).
 3. In `.env`, set `MEDIA_LIBRARY_PATH=/mnt/nas/videos`.
 4. **The library is read-only.** HomeFlix mounts it with `:ro` and never writes to it, so a read-only share is enough and recommended.
 5. **Permissions.** The library container must be able to read the files (see [file access](../library/file-access.md)). On a share, check the user and mode that the mount gives, not only the NAS permissions.
