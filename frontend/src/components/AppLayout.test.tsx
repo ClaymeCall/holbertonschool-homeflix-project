@@ -30,4 +30,18 @@ describe('AppLayout menu', () => {
     await user.click(screen.getByRole('link', { name: 'Home' }))
     expect(await screen.findByRole('button', { name: 'Open the menu' })).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('closes with Escape from inside the menu and gives focus back to the burger button', async () => {
+    mockApi({ ...signedInRoutes(testAccount), 'GET /api/library/titles': () => jsonResponse([]) })
+    renderApp('/search')
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Open the menu' }))
+    screen.getByRole('link', { name: 'Home' }).focus()
+    await user.keyboard('{Escape}')
+
+    const toggle = screen.getByRole('button', { name: 'Open the menu' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveFocus()
+  })
 })

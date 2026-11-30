@@ -42,6 +42,7 @@ export function AppLayout() {
   // (the administration tabs) always sits right below it.
   const shellRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const shell = shellRef.current
     const header = headerRef.current
@@ -61,7 +62,7 @@ export function AppLayout() {
         onKeyDown={(event) => {
           if (event.key === 'Escape' && menuOpen) {
             setMenuOpen(false)
-            document.getElementById('menu-toggle')?.focus()
+            toggleRef.current?.focus()
           }
         }}
       >
@@ -69,7 +70,7 @@ export function AppLayout() {
           <Logo />
         </Link>
         <button
-          id="menu-toggle"
+          ref={toggleRef}
           type="button"
           className={styles.burger}
           aria-expanded={menuOpen}
