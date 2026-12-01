@@ -178,6 +178,7 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Team and working agreement | [docs/team/working-agreement.md](docs/team/working-agreement.md) |
 | Mandatory requirements checklist | [docs/product/requirements.md](docs/product/requirements.md) |
 | Acceptance criteria for the 10 MVP scenarios | [docs/product/acceptance-criteria.md](docs/product/acceptance-criteria.md) |
+| Acceptance plan, script and results | [docs/product/acceptance-plan.md](docs/product/acceptance-plan.md), [tests/acceptance/](tests/acceptance/README.md), [docs/product/acceptance-results.md](docs/product/acceptance-results.md) |
 | Keyboard and mobile review of the main journeys (K7) | [docs/product/keyboard-and-mobile-review.md](docs/product/keyboard-and-mobile-review.md) |
 | Authorization and data isolation review (K4) | [docs/security/authorization-review.md](docs/security/authorization-review.md) |
 | Security review: validation, injection, XSS, CSRF, secrets, errors (K5) | [docs/security/security-review.md](docs/security/security-review.md) |
@@ -187,6 +188,10 @@ HomeFlix is split into at least three Java/Spring Boot business microservices (i
 | Technology stack | [docs/architecture/tech-stack.md](docs/architecture/tech-stack.md) |
 | Supported video format and conversion | [docs/user/supported-video-format.md](docs/user/supported-video-format.md) |
 | Configuration: variables, volumes, mounts, migrations, first administrator | [docs/user/configuration.md](docs/user/configuration.md) |
+| Backup and restore (databases, volumes, keys) | [docs/user/backup-and-restore.md](docs/user/backup-and-restore.md) |
+| Environments, NAS prerequisites and known limits | [docs/user/environments-and-limits.md](docs/user/environments-and-limits.md) |
+| Demonstration household and reset | [docs/user/configuration.md](docs/user/configuration.md#demonstration-household-and-reset) |
+| Developer workflow and test commands | [docs/development.md](docs/development.md) |
 | Torrent client: isolation and settings | [docs/acquisition/torrent-client.md](docs/acquisition/torrent-client.md) |
 | Architecture decision records | [docs/adr/](docs/adr/README.md) |
 | Risk register | [docs/risks.md](docs/risks.md) |
