@@ -20,5 +20,8 @@ devenv.local.yaml
 # Claude Code worktrees
 .claude/worktrees/
 
+# Video files are published as a GitHub release, not committed (see video/README.md)
+video/*.mp4
+
 # Backups: database dumps, .env and the session private key (see docs/user/backup-and-restore.md)
 backup/
