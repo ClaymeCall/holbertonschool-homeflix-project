@@ -9,11 +9,12 @@ Vidéo de 2 à 6 minutes (livrable : lien YouTube public ou non listé), en deux
 | [script.md](script.md) | Script minuté, voix off, image associée, captures à enregistrer |
 | [tasks.md](tasks.md) | Répartition des tâches, avec « Done when » prêts à copier dans des issues |
 | [animations/](animations/) | Source des schémas et titres animés (HTML) et script de rendu en MP4 |
+| [capture/](capture/) | Captures C1 à C6 de la partie 1, scènes de la partie 2 (diagrammes Mermaid du dépôt, terminal) et montage des brouillons |
 
 ## Chaîne de production
 
 ```
-captures d'écran (OBS)  ┐
+captures (capture/)     ┐
 voix off (audio)        ├─► montage ─► export 1080p ─► YouTube (non listé) ─► lien
 animations (animations/)┘
 ```

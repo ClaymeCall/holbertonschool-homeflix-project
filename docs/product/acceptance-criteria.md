@@ -6,7 +6,7 @@ Measurable, testable criteria for each scenario of the brief. Covers DOC-01 and 
 
 - Each criterion is written as **Given** (the starting state), **When** (the action) and **Then** (the observable result). A criterion passes only if the Then can be checked by someone else without interpretation.
 - A criterion is checked **through the interface** unless it says otherwise (GEN-03). Where the server must refuse something, it is also checked directly against the API, with the interface bypassed (SEC-02).
-- The notation `AS-04.2` means the second criterion of scenario AS-04. The acceptance plan (issue #91) refers to these IDs.
+- The notation `AS-04.2` means the second criterion of scenario AS-04. The [acceptance plan](acceptance-plan.md) (issue #91) refers to these IDs.
 - Every scenario starts from a freshly started environment unless its Given says otherwise. The accounts used are the ones created in AS-01 and AS-02, following the demonstration procedure (OPS-12): no account is shipped, the administrator is created on first start.
 - Test data: the demonstration videos listed with their source and licence (DOC-06). "A supported video" means MP4, H.264, AAC (ADR-0015).
 
