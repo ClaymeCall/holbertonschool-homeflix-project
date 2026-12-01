@@ -9,7 +9,7 @@ flowchart LR
     browser([Browser])
 
     subgraph backend [backend network]
-        gateway["Gateway (Nginx)<br/>serves the React app, routes /api/*<br/>only published port"]
+        gateway["Gateway (Nginx)<br/>serves the React app, routes /api/*<br/>only web entry point"]
         identity["Identity service<br/>accounts, roles, profiles, JWT"]
         library["Library service<br/>indexing, catalogue, streaming, progress"]
         postgres[("PostgreSQL<br/>3 databases, 3 users")]
