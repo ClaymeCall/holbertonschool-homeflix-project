@@ -216,3 +216,6 @@ Peer-to-peer is only a transfer method. It does not grant permission to download
 ## Team
 
 Built by [ClaymeCall](https://github.com/ClaymeCall), [Benji3106](https://github.com/Benji3106) and [tomsonne](https://github.com/tomsonne) as a Holberton School project.
+## AI Usage Disclosure
+
+AI usage on this project was heavy; PR reviews and project management were still done by hand.
